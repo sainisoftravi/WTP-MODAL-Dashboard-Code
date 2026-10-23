@@ -463,7 +463,7 @@ def record_motor_state_event(motor_key: str, new_state_raw):
     if old_state == new_state:
         return  # No state change
 
-    now = datetime.now()
+    now = db_manager.get_now()
     duration_sec = (now - entry["current_start"]).total_seconds()
     if duration_sec < 1:
         duration_sec = 1.0
@@ -498,7 +498,7 @@ def record_motor_state_event(motor_key: str, new_state_raw):
 
 
 def get_motor_timeline_summary():
-    now = datetime.now()
+    now = db_manager.get_now()
     summary = {}
     for k in ["motor1", "motor2", "motor3", "agitator", "valve"]:
         entry = motor_timeline[k]
@@ -507,6 +507,8 @@ def get_motor_timeline_summary():
         last_off_event = next((e for e in entry["events"] if e["state"] == "OFF"), None)
         summary[k] = {
             "current_state": entry["current_state"],
+            "current_start": entry["current_start"].strftime("%H:%M:%S"),
+            "current_date": entry["current_start"].strftime("%d-%m-%Y"),
             "current_duration_sec": round(active_dur, 1),
             "current_duration_text": format_duration(active_dur),
             "last_run_duration": last_on_event["duration_text"] if last_on_event else "--",

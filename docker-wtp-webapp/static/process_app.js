@@ -651,6 +651,7 @@ function updateProcessDashboard(t, ctrl, agit, health, motor_timeline) {
 // ------------------------------------------------------------
 // MOTOR TIMELINE UI & LIVE DURATION TICKER
 // ------------------------------------------------------------
+let lastTimelineSummary = {};
 let timelineSecondsTracker = { motor1: 61, motor2: 68, motor3: 45, agitator: 40, valve: 30 };
 
 function initTimelineTicker() {
@@ -664,6 +665,23 @@ function initTimelineTicker() {
             if (el) el.textContent = durText;
             const curEl = document.getElementById(`${prefix}-current-duration`);
             if (curEl) curEl.textContent = durText;
+
+            // Live update the active row in the timeline table
+            const liveStopEl = document.getElementById(`${prefix}-table-live-stop`);
+            if (liveStopEl) {
+                const nowHms = new Date().toLocaleTimeString('en-GB');
+                liveStopEl.textContent = `Active Now (${nowHms})`;
+            }
+            const liveDurEl = document.getElementById(`${prefix}-table-live-dur`);
+            if (liveDurEl) {
+                liveDurEl.textContent = durText;
+            }
+            const liveDtEl = document.getElementById(`${prefix}-table-live-dt`);
+            if (liveDtEl) {
+                const nowHms = new Date().toLocaleTimeString('en-GB');
+                const nowDate = new Date().toLocaleDateString('en-GB').replace(/\//g, '-');
+                liveDtEl.textContent = `${nowDate} ${nowHms}`;
+            }
         });
     }, 1000);
 }
@@ -769,7 +787,6 @@ function renderMotorEventsTable(motorKey, events, titleText) {
     const tbody = document.getElementById(`${prefix}-events-tbody`);
     if (!tbody) return;
 
-
     if (titleText) {
         const titleEl = document.getElementById(`${prefix}-table-title`);
         if (titleEl) {
@@ -777,16 +794,47 @@ function renderMotorEventsTable(motorKey, events, titleText) {
         }
     }
 
+    // Build Current Active Live Row if in realtime or 1D mode
+    let liveRowHtml = '';
+    const isLiveMode = activeFilters[motorKey] && (activeFilters[motorKey].mode === 'realtime' || activeFilters[motorKey].mode === '1D');
+    const summary = lastTimelineSummary[motorKey];
+
+    if (isLiveMode && summary) {
+        const isRun = !!summary.current_state;
+        const badgeClass = isRun ? 'badge-state-on' : 'badge-state-off';
+        const durBadgeClass = isRun ? 'badge-duration-run' : 'badge-duration-idle';
+        const stateIcon = isRun ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-hourglass-half';
+        const stateLabel = isRun ? (motorKey === 'valve' ? 'OPEN (Active)' : 'RUNNING (Active)') : (motorKey === 'valve' ? 'CLOSED (Idle)' : 'IDLE (Stopped)');
+        const nowHms = new Date().toLocaleTimeString('en-GB');
+        const nowDate = new Date().toLocaleDateString('en-GB').replace(/\//g, '-');
+        const startHms = summary.current_start || nowHms;
+        const durSec = timelineSecondsTracker[motorKey] || summary.current_duration_sec || 0;
+        const durText = formatDurationJs(durSec);
+
+        liveRowHtml = `
+            <tr class="row-live-current" style="background: rgba(16, 185, 129, 0.08); font-weight: 600; border-left: 3px solid #10b981;">
+                <td><strong style="color: #10b981;"><i class="fa-solid fa-circle-dot fa-fade"></i> #LIVE (Current)</strong></td>
+                <td><span class="${badgeClass}"><i class="${stateIcon}"></i> ${stateLabel}</span></td>
+                <td><strong>${startHms}</strong></td>
+                <td><strong id="${prefix}-table-live-stop" style="color: #10b981;">Active Now (${nowHms})</strong></td>
+                <td><span class="${durBadgeClass}"><i class="fa-regular fa-clock"></i> <span id="${prefix}-table-live-dur">${durText}</span></span></td>
+                <td><span class="badge-datetime" style="color: #0284c7;"><i class="fa-regular fa-clock"></i> <span id="${prefix}-table-live-dt">${nowDate} ${nowHms}</span></span></td>
+            </tr>
+        `;
+    }
+
     if (!events || events.length === 0) {
         if (titleText && titleText.includes('Upcoming Date')) {
             tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 28px; color: #ef4444; font-size: 13px; font-weight: 500;"><i class="fa-solid fa-calendar-xmark" style="margin-right: 8px; font-size: 16px;"></i>Upcoming Date - No future records available. Historical data is only captured in real-time from plant telemetry up to today.</td></tr>`;
+        } else if (liveRowHtml) {
+            tbody.innerHTML = liveRowHtml;
         } else {
             tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 28px; color: #64748b; font-size: 13px;"><i class="fa-solid fa-inbox" style="margin-right: 8px; font-size: 16px;"></i>No actuation cycles recorded in database for this selected time window.</td></tr>`;
         }
         return;
     }
 
-    tbody.innerHTML = events.map(ev => {
+    const pastRowsHtml = events.map(ev => {
         const isRun = ev.state === 'ON';
         const badgeClass = isRun ? 'badge-state-on' : 'badge-state-off';
         const durBadgeClass = isRun ? 'badge-duration-run' : 'badge-duration-idle';
@@ -815,7 +863,10 @@ function renderMotorEventsTable(motorKey, events, titleText) {
             </tr>
         `;
     }).join('');
+
+    tbody.innerHTML = liveRowHtml + pastRowsHtml;
 }
+
 
 function updateMotorTimelineUI(motorKey, summary) {
     if (!summary) return;

@@ -3,10 +3,34 @@ import sqlite3
 import json
 from datetime import datetime, timedelta
 
+try:
+    import zoneinfo
+except ImportError:
+    from backports import zoneinfo
+
 # Configurable DB Path (Defaults to /app/data/wtp_history.db in Docker, or local ./data/wtp_history.db)
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_DB_PATH = os.path.join(BASE_DIR, "data", "wtp_history.db")
 DB_PATH = os.getenv("DB_PATH", DEFAULT_DB_PATH)
+
+def get_configured_timezone():
+    tz_env = os.getenv("TZ", "Asia/Kolkata")
+    try:
+        cfg = get_all_plant_configs()
+        tz_name = cfg.get("timezone", tz_env)
+        return zoneinfo.ZoneInfo(tz_name)
+    except Exception:
+        try:
+            return zoneinfo.ZoneInfo(tz_env)
+        except Exception:
+            return None
+
+def get_now():
+    """Returns datetime with local plant timezone (defaults to Asia/Kolkata or Asia/Dubai)"""
+    tz = get_configured_timezone()
+    if tz:
+        return datetime.now(tz)
+    return datetime.now()
 
 def get_db():
     db_dir = os.path.dirname(os.path.abspath(DB_PATH))
@@ -20,6 +44,7 @@ def get_db():
     except Exception:
         pass
     return conn
+
 
 def init_db():
     conn = get_db()
@@ -103,6 +128,35 @@ def init_db():
         """)
     conn.close()
     print(f"[SQLITE INIT] Initialized WTP SQLite database at: {DB_PATH}")
+    fix_utc_timestamps_if_needed()
+
+def fix_utc_timestamps_if_needed():
+    """Adjusts historical records that were saved in UTC (+5h 30m offset) so that existing records match real local test time"""
+    conn = get_db()
+    try:
+        with conn:
+            cur = conn.cursor()
+            today_str = get_now().strftime("%Y-%m-%d")
+            cur.execute("""
+                SELECT COUNT(*) FROM motor_events 
+                WHERE date = ? AND start_time < '14:00:00' AND (source IS NULL OR source NOT LIKE '%(LocalTime)%');
+            """, (today_str,))
+            count = cur.fetchone()[0]
+            if count > 0:
+                print(f"[SQLITE TIMEZONE SYNC] Adjusting {count} UTC records on {today_str} to local timing (+5h 30m)...")
+                conn.execute("""
+                    UPDATE motor_events 
+                    SET start_time = time(start_time, '+5 hours', '+30 minutes'),
+                        end_time = time(end_time, '+5 hours', '+30 minutes'),
+                        datetime_str = date || ' ' || time(start_time, '+5 hours', '+30 minutes'),
+                        source = COALESCE(source, 'HiveMQ') || ' (LocalTime)'
+                    WHERE date = ? AND start_time < '14:00:00' AND (source IS NULL OR source NOT LIKE '%(LocalTime)%');
+                """, (today_str,))
+    except Exception as e:
+        print(f"[SQLITE TIMEZONE SYNC ERROR] {e}")
+    finally:
+        conn.close()
+
 
 def log_motor_event(event_dict):
     conn = get_db()
