@@ -1,119 +1,144 @@
-# Water Treatment Plant (WTP) - SCADA Web Dashboard & Multi-Site Configuration
+# Water Treatment Plant (WTP) - Microservices SCADA Architecture & Multi-Site Dashboard
 
-A high-performance, modular, and containerized **SCADA Web Application** built with **FastAPI**, **HiveMQ Cloud MQTT**, **SQLite (WAL mode)**, **WebSockets**, and modern **Vanilla HTML/CSS/JS** with glassmorphism design.
-
-Designed for multi-site deployments (e.g. Dubai, Abu Dhabi, etc.), the dashboard eliminates direct serial port conflicts by communicating purely over Cloud MQTT. It supports dynamic MQTT topic remapping, real-time telemetry streaming, interactive historian analytics, equipment run-time logging, and persistent asset management.
+A high-performance, decoupled, and containerized **Microservices SCADA System** engineered for municipal and industrial Water Treatment Plants. Built with **FastAPI**, **HiveMQ Cloud MQTT**, **SQLite in WAL (Write-Ahead Logging) mode**, **WebSockets**, and modular **HTML5/Vanilla CSS/JavaScript** with Jinja2 component isolation.
 
 ---
 
 ## 📑 Table of Contents
-1. [Core Features Overview](#-core-features-overview)
-2. [Application Pages & Modules](#-application-pages--modules)
-3. [Multi-Plant Dynamic Topic Configuration](#-multi-plant-dynamic-topic-configuration)
-4. [Persistent SQLite Database & Docker Volume](#-persistent-sqlite-database--docker-volume)
-5. [Complete REST API & WebSocket Reference](#-complete-rest-api--websocket-reference)
-6. [MQTT Topic & Payload Reference](#-mqtt-topic--payload-reference)
-7. [Directory Structure](#-directory-structure)
-8. [Deployment & Container Operations](#-deployment--container-operations)
-9. [Developer Guide: How to Add New Features](#-developer-guide-how-to-add-new-features)
+1. [Microservices Architecture Overview](#-microservices-architecture-overview)
+2. [Why This Architecture? (Page Isolation & Reliability)](#-why-this-architecture-page-isolation--reliability)
+3. [The 3 Microservices](#-the-3-microservices)
+4. [Modular Page Routing & UI Components](#-modular-page-routing--ui-components)
+5. [Persistent SQLite WAL Database & Shared Volumes](#-persistent-sqlite-wal-database--shared-volumes)
+6. [Complete REST API & WebSocket Reference](#-complete-rest-api--websocket-reference)
+7. [MQTT Topics & Telemetry Payloads](#-mqtt-topics--telemetry-payloads)
+8. [Directory Structure](#-directory-structure)
+9. [Deployment & Container Operations](#-deployment--container-operations)
+10. [Developer Guide: Working on Page Designs Without Breaking Others](#-developer-guide-working-on-page-designs-without-breaking-others)
 
 ---
 
-## 🌟 Core Features Overview
+## 🏗️ Microservices Architecture Overview
 
-- **Cloud MQTT Integration**: Connects via TLS to HiveMQ Cloud. No direct Modbus serial port polling conflicts.
-- **Dynamic Topic Remapping**: Change MQTT topics and plant identities on the fly via the `/config` UI without restarting the Docker container.
-- **Multi-Site Architecture**: Deploy the same codebase to multiple physical plants; configure plant name, site location, and station ID per instance.
-- **Persistent SQLite Historian**: Embedded database running in **WAL (Write-Ahead Logging)** mode for high concurrency. Preserves plant topics, custom images, motor events, and sensor telemetry across Docker container restarts and failures.
-- **Real-Time WebSockets**: 1-second bi-directional synchronization between the MQTT message bus, SQLite database, and browser clients.
-- **Microservice-Style Process Stages**: Dedicated viewports for 4 treatment stages (Raw Water, Coagulation, Filtration, Potable Supply).
-- **Equipment Run-Time Historian**: Automatic cycle counting, duration tracking, and event logs for Motor 1, Motor 2, and Motor 3.
-- **Advanced Interactive Analytics**: Chart.js analytics supporting Real-Time streaming, preset filters (1D, 1W, 1M), and specific Date, Week, and Month pickers with full-screen expansion.
-- **Clean Industrial Aesthetic**: Zero clutter on operational dashboards (upload widgets and configuration options are strictly isolated to the `/config` page).
+The system is decoupled into **3 autonomous services** orchestrated via Docker Compose:
 
----
-
-## 🖥️ Application Pages & Modules
-
-### 1. SCADA Overview (`/` → `templates/index.html`)
-- **System Health Bar**: Live indicators for HiveMQ Cloud status, ESP32 controller IP & WiFi RSSI, valve state, and hardware uptime.
-- **Tanks 1–4 Visualizers**: Real-time water percentage, mm filled, available distance, and capacity bars.
-- **Water Quality Panel**: pH 1–3, turbidity readings (NTU), and water temperatures.
-- **Motor Vibration & Shaft Dynamics**: Acceleration ($m/s^2$), velocity ($mm/s$), displacement ($\mu m$), frequency ($Hz$), and motor temperature ($^\circ C$).
-- **Direct Actuation Controls**: START (ON) and STOP (OFF) switches for Motor 1 (Feed Pump), Motor 2 (Transfer Pump), Motor 3 (Chemical Dosing), and Agitator 1.
-- **Emergency Stop Button**: Instant one-click safety shutdown sending all-off commands across all action topics.
-
-### 2. Process Control & Monitoring (`/monitoring` → `templates/process_monitoring.html`)
-- **Stage Navigation Track**: Quick-switcher between the 4 main stages:
-  - **Stage 1**: Raw Water Intake (Tank 1)
-  - **Stage 2**: Coagulation & Chemical Dosing (Tank 2)
-  - **Stage 3**: Filtration & Clarification (Tank 3)
-  - **Stage 4**: Potable Water Distribution (Tank 4)
-- **High-Resolution Physical Asset Viewports**: Displays actual plant photography associated with the active stage.
-- **Stage 1 View**: Motor 1 (Pump 1) controls and Motor 1 Vibration & Dynamics History Dashboard.
-- **Stage 2 View**: Motor 3 (Chemical Dosing Pump) controls and Dosing Actuation Cycle Event Table & Chart.
-- **Stage 3 View**:
-  - Motor 2 (Pump 2) Transfer Controls & Actuation Log Table.
-  - Transfer Flow Meter: Instantaneous LPM and cumulative delivered liters.
-  - Transfer Line Pressure Transducer: Real-time line pressure (bar) and pressure trend chart.
-- **Stage 4 View**: Finished Potable Water Reservoir telemetry and distribution analytics.
-
-### 3. Plant & Telemetry Configuration (`/config` → `templates/config.html`)
-- **Plant Identity**: Configure Plant Name, Location, and Station ID.
-- **MQTT Telemetry Topics**: Adjust Inflow Sensors, WTP Controller Status, and Agitator Status topics.
-- **MQTT Action Topics**: Adjust WTP Controller Action and Agitator Action topics.
-- **Physical Asset Image Uploader**: Centralized hub to upload, preview, and reset custom photos for all 10 assets:
-  - Tanks 1 to 4
-  - Motors 1 to 3
-  - Line Pressure Sensor, Motor 1 Vibration Sensor, Transfer Flow Meter
-- **SQLite Database Health Inspector**: Real-time display of DB path, file size (KB), and total record counts.
-
----
-
-## ⚙️ Multi-Plant Dynamic Topic Configuration
-
-When deploying to different physical sites using different MQTT topic naming conventions, topics can be configured directly in the `/config` UI or via API:
-
-| Configuration Key | Default Value | Description |
-| :--- | :--- | :--- |
-| `plant_name` | `Dubai WTP SCADA Plant #1` | Facility identifier shown on dashboards |
-| `plant_location` | `Dubai, UAE` | Geographic plant site |
-| `station_id` | `WTP-STATION-01` | SCADA hardware terminal identifier |
-| `topic_sensors` | `dts/wtp_uae/sensors` | Inbound sensor telemetry stream |
-| `topic_wtp_status` | `dts/wtp-uae/wtp_controller/status` | ESP32 controller state & motors 1-3 |
-| `topic_agitator_status` | `dts/wtp-uae/agitator_1/status` | Agitator mixer & flow meter status |
-| `topic_wtp_action` | `dts/wtp-uae/wtp_controller/action` | Actuator command topic (Motors 1–3) |
-| `topic_agitator_action` | `dts/wtp-uae/agitator_1/action` | Actuator command topic (Agitator 1) |
-| `mqtt_broker` | `5c0b21424f334243b66237dfd2f9b565.s1.eu.hivemq.cloud` | HiveMQ TLS Broker Host |
-| `mqtt_port` | `8883` | HiveMQ TLS Port |
-
-**Dynamic Resubscription**: Updating topics via `POST /api/config` automatically invokes `reload_mqtt_subscriptions()` in Python, dynamically updating active MQTT subscriptions without dropping the connection.
-
----
-
-## 💾 Persistent SQLite Database & Docker Volume
-
-History and configuration persist in a serverless SQLite database located at:
 ```text
-Host Path:      e:\WTP-UAE\docker-wtp-webapp\data\wtp_history.db
-Container Path: /app/data/wtp_history.db
+                                      ┌────────────────────────────────────────┐
+                                      │       HiveMQ Cloud MQTT Broker         │
+                                      │  (Sensors, Controllers, Agitators)    │
+                                      └──────────────────┬─────────────────────┘
+                                                         │
+                                    Subscribes & Ingests │ Publishes Controls
+                                                         │
+                         ┌───────────────────────────────┴───────────────────────────────┐
+                         ▼                                                               ▼
+   ┌───────────────────────────────────────────┐                   ┌───────────────────────────────────────────┐
+   │    Microservice 1: wtp-mqtt-collector     │                   │     Microservice 2: wtp-api-backend       │
+   │  (Dedicated Background Ingestion Daemon)  │                   │     (FastAPI REST & WebSocket Server)     │
+   │  • 100% focused on HiveMQ stream          │                   │  • Port: 8000                             │
+   │  • Zero web overhead, no packet loss      │                   │  • Low-latency /api endpoints             │
+   │  • Writes telemetry & motor events        │                   │  • /ws high-speed WebSockets push         │
+   └─────────────────────┬─────────────────────┘                   └─────────────────────┬─────────────────────┘
+                         │                                                               │
+                         │             Shared SQLite WAL Storage Volume                  │
+                         └───────────────────────────────┬───────────────────────────────┘
+                                                         │  /app/data/wtp_history.db
+                                                         ▼
+                                       ┌───────────────────────────────────┐
+                                       │  Microservice 3: wtp-frontend-ui  │
+                                       │    (Web Gateway & Presentation)   │
+                                       │  • Port: 5000                     │
+                                       │  • Live-mounted ./templates       │
+                                       │  • Live-mounted ./static          │
+                                       │  • Reverse-proxies /api and /ws   │
+                                       └─────────────────┬─────────────────┘
+                                                         │
+                                                         ▼
+                                              Browser Clients (Port 5000)
 ```
 
-### Database Tables Schema
+---
 
+## 🛡️ Why This Architecture? (Page Isolation & Reliability)
+
+### Problem in Monolithic Setups:
+In traditional monolithic web apps, templates duplicate headers, navbars, and script logic. When a developer modifies CSS or HTML for one page (e.g. Stage 1), it frequently introduces regression bugs on other pages (e.g. Stage 2, Sedimentation, or Admin). Furthermore, restarting the web app to test a frontend layout change drops the MQTT connection, losing critical sensor telemetry and pump run-time history.
+
+### How the New Architecture Solves This:
+1. **Zero Data Loss**: The MQTT collector daemon runs continuously in its own container (`wtp_mqtt_collector`). You can edit, restart, or rebuild the frontend container 100 times, and the collector **never misses a single sensor packet or motor cycle**.
+2. **Page Design Isolation**: Pages extend a master [`templates/base.html`](file:///e:/WTP-UAE/docker-wtp-webapp/templates/base.html) layout and pull in the single source of truth [`templates/components/navbar.html`](file:///e:/WTP-UAE/docker-wtp-webapp/templates/components/navbar.html). Page-specific styling and scripts live inside scoped blocks (`{% block content %}` and `{% block scripts %}`). **Editing `stage1.html` cannot alter or break `stage2.html`, `admin.html`, or any other view.**
+3. **Hot-Reloaded Live Editing**: The `docker-compose.yml` mounts `./templates` and `./static` directly into the frontend container. Any changes made in your code editor appear immediately upon browser refresh without rebuilding images.
+
+---
+
+## 📦 The 3 Microservices
+
+### 1. `wtp-mqtt-collector` (Dedicated Ingestor Daemon)
+- **Directory**: [`services/mqtt_collector/`](file:///e:/WTP-UAE/docker-wtp-webapp/services/mqtt_collector/collector.py)
+- **Role**: Pure data ingestion daemon.
+- **Key Tasks**:
+  - Maintains a TLS 1.3 connection to HiveMQ Cloud.
+  - Subscribes to `dts/wtp_uae/sensors`, `dts/wtp-uae/wtp_controller/status`, and `dts/wtp-uae/agitator_1/status`.
+  - Automatically detects motor & actuator state changes (ON/OFF), calculates exact burst durations, and writes records to the `motor_events` table in SQLite.
+  - Logs periodic 5-second telemetry snapshots into `telemetry_history`.
+  - Syncs real-time state into the `live_state` table for zero-latency inter-process retrieval.
+
+### 2. `wtp-api-backend` (FastAPI REST API & WebSockets)
+- **Directory**: [`services/api_backend/`](file:///e:/WTP-UAE/docker-wtp-webapp/services/api_backend/main.py)
+- **Internal Port**: `8000`
+- **Role**: Asynchronous REST API & WebSockets streaming hub.
+- **Key Tasks**:
+  - Serves high-speed JSON endpoints (`/api/telemetry`, `/api/motor_timeline`, `/api/history/*`, `/api/config`).
+  - Streams live telemetry every 1 second via WebSocket `/ws`.
+  - Publishes actuator control commands (START/STOP) and Emergency Shutdown commands to HiveMQ Cloud.
+  - Queries historical telemetry and equipment run-time logs with date/week/month range filtering.
+
+### 3. `wtp-frontend-ui` (Web Gateway & Presentation Server)
+- **Directory**: [`services/web_frontend/`](file:///e:/WTP-UAE/docker-wtp-webapp/services/web_frontend/app.py)
+- **Host Port**: `5000` (Exposed to browser at `http://localhost:5000`)
+- **Role**: UI gateway and template rendering engine.
+- **Key Tasks**:
+  - Serves modular Jinja2 templates and static CSS/JS assets.
+  - Reverse-proxies all `/api/*` and `/ws` requests directly to `wtp-api-backend:8000`.
+  - Guarantees seamless browser experience: no CORS issues, no separate API ports required by client browsers.
+
+---
+
+## 🖥️ Modular Page Routing & UI Components
+
+| Route | Template File | Dedicated Function & Scope |
+| :--- | :--- | :--- |
+| **`/`** | [`templates/index.html`](file:///e:/WTP-UAE/docker-wtp-webapp/templates/index.html) | **Main SCADA Overview:** Complete interactive plant schematic, 4-tank visualizers, motor dynamic status, water quality gauges, and quick control buttons. |
+| **`/stage1`** | [`templates/stage1.html`](file:///e:/WTP-UAE/docker-wtp-webapp/templates/stage1.html) | **Stage 1 (Raw Water Intake & Screening):** Tank 1 level gauges, Motor 1 (Raw Water Pump) controls, cycle event logs, and 5-axis vibration analytics (acceleration, velocity, displacement). |
+| **`/stage2`** | [`templates/stage2.html`](file:///e:/WTP-UAE/docker-wtp-webapp/templates/stage2.html) | **Stage 2 (Coagulation & Agitation):** Tank 2 level visualizer, Motor 3 (Coagulant Dosing Pump), Agitator Mixer controls, and dosing run-time historian. |
+| **`/sedimentation`** | [`templates/sedimentation.html`](file:///e:/WTP-UAE/docker-wtp-webapp/templates/sedimentation.html) | **Sedimentation & Clarification:** Sludge Purge Solenoid Valve controls, Tank 1 vs Tank 2 turbidity comparison, and automated sludge purge pulse history. |
+| **`/stage3`** | [`templates/stage3.html`](file:///e:/WTP-UAE/docker-wtp-webapp/templates/stage3.html) | **Stage 3 (Dual Sand/Carbon Filtration):** Tank 3 level visualizer, Motor 2 (Transfer Pump) controls, transfer flow meter (LPM & total liters), and line pressure transducer (bar). |
+| **`/stage4`** | [`templates/stage4.html`](file:///e:/WTP-UAE/docker-wtp-webapp/templates/stage4.html) | **Stage 4 (Treated Potable Water Supply):** Tank 4 finished water reservoir, final distribution quality index, and multi-sensor water quality metrics. |
+| **`/admin`** | [`templates/admin.html`](file:///e:/WTP-UAE/docker-wtp-webapp/templates/admin.html) | **Admin & Supervisory Console:** System Operations Bar with diagnostic badges, ESP32 IP/WiFi health, dynamic MQTT topic remapping, and real equipment photo manager. |
+
+---
+
+## 💾 Persistent SQLite WAL Database & Shared Volumes
+
+All microservices read and write concurrently to a single host-persisted SQLite database configured with **WAL (Write-Ahead Logging)** mode. Multiple processes can execute concurrent reads and writes simultaneously with microsecond latency.
+
+- **Host Path**: `e:\WTP-UAE\docker-wtp-webapp\data\wtp_history.db`
+- **Container Path**: `/app/data/wtp_history.db`
+
+### Database Tables:
 ```sql
--- 1. Motor Actuation Start/Stop Events
+-- 1. Equipment Actuation Start/Stop Cycle Events
 CREATE TABLE motor_events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    motor_key TEXT NOT NULL,         -- 'motor1', 'motor2', 'motor3'
+    motor_key TEXT NOT NULL,         -- 'motor1', 'motor2', 'motor3', 'agitator', 'valve'
     state TEXT NOT NULL,             -- 'ON', 'OFF'
     state_bool INTEGER NOT NULL,     -- 1 or 0
     start_time TEXT NOT NULL,        -- 'HH:MM:SS'
     end_time TEXT NOT NULL,          -- 'HH:MM:SS'
     date TEXT NOT NULL,              -- 'YYYY-MM-DD'
-    datetime_str TEXT NOT NULL,      -- Full ISO/human timestamp
+    datetime_str TEXT NOT NULL,      -- 'DD-MM-YYYY HH:MM:SS'
     duration_sec REAL NOT NULL,      -- Exact run or idle duration in seconds
-    duration_text TEXT NOT NULL,     -- e.g. '12m 45s'
+    duration_text TEXT NOT NULL,     -- e.g. '1 min 12 sec'
     source TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -144,118 +169,57 @@ CREATE TABLE plant_config (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- 4. Custom Asset Equipment Photos
+-- 4. Custom Asset Photos
 CREATE TABLE asset_images (
     asset_id TEXT PRIMARY KEY,
     image_url TEXT NOT NULL,
     is_custom INTEGER DEFAULT 0,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-```
 
-### Docker Host Volume Mapping (`docker-compose.yml`)
-```yaml
-services:
-  wtp-webapp:
-    volumes:
-      - ./data:/app/data
-      - ./static/images:/app/static/images
+-- 5. Inter-Service Real-Time State Sync
+CREATE TABLE live_state (
+    key TEXT PRIMARY KEY,
+    value_json TEXT NOT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 ```
-Even if the Docker container is deleted, updated, or rebuilt, all data in `./data` and `./static/images` remains on the host and is reconnected upon container startup.
 
 ---
 
 ## 🔌 Complete REST API & WebSocket Reference
 
-### Configuration & Health Endpoints
-- `GET /api/config`
-  - Returns current plant configuration and active MQTT topics.
-- `POST /api/config`
-  - Updates plant metadata, MQTT topics, and credentials. Dynamically triggers resubscription.
-- `GET /api/db/status`
-  - Returns database path, file size in KB, and total record counts.
-- `GET /api/info`
-  - Returns server IPs, port, connection status, and CORS flags.
+All endpoints are accessible through port `5000` (or direct backend port `8000`):
 
-### Asset Image Management Endpoints
-- `GET /api/asset_images`
-  - Returns current image URLs and `is_custom` flags for all 10 assets.
-- `POST /api/upload_asset_image`
-  - Payload: `{"asset_id": "motor1", "image_base64": "data:image/jpeg;base64,..."}`
-  - Saves file to `/app/static/images/` and stores reference in `asset_images` table.
-- `POST /api/reset_asset_image`
-  - Payload: `{"asset_id": "motor1"}`
-  - Removes custom file and restores default image in database.
+### Telemetry & Control Endpoints:
+- `GET /api/telemetry`: Returns combined real-time payload (sensors, controller IP/WiFi, agitator, motor timeline).
+- `GET /api/motor_timeline`: Returns run durations, idle times, cycle counts, and recent start/stop events.
+- `POST /api/control`: Sends action command to HiveMQ. Payload: `{"target": "motor1", "state": true}`.
+- `POST /api/emergency_stop`: Instantly issues shutdown commands to all motors, agitator, and valve.
+- `WebSocket /ws`: High-speed bi-directional push streaming live state every 1 second.
 
-### Telemetry & Historical Analytics Endpoints
-- `GET /api/telemetry`
-  - Returns the latest live JSON snapshot of all telemetry, controller states, health, and network info.
-- `GET /api/motor_timeline`
-  - Returns active run-durations, cycle counts, and recent start/stop events for Motors 1, 2, and 3.
-- `GET /api/history/motor_events`
-  - Query params: `motor` (`motor1`\|`motor2`\|`motor3`), `date` (`YYYY-MM-DD`), `limit` (default 100).
-- `GET /api/history/telemetry`
-  - Query params: `date` (`YYYY-MM-DD`), `limit` (default 150).
+### Historical Analytics Endpoints:
+- `GET /api/history/motor_events`: Returns actuation cycle table and timeline. Parameters: `motor`, `mode` (`1D`, `1W`, `1M`, `date`, `week`, `month`), `date`, `limit`.
+- `GET /api/history/telemetry`: Returns historical telemetry trend points. Parameters: `sensor` (`vibration`, `flow`, `pressure`, `turbidity`), `mode`, `date`.
 
-### Actuation & Control Endpoints
-- `POST /api/control`
-  - Payload: `{"target": "motor1", "state": true}`
-  - Supported targets: `motor1`, `motor2`, `motor3`, `agitator`.
-  - Publishes command to MQTT action topic and broadcasts state to all WebSocket clients.
-- `POST /api/emergency_stop`
-  - Shuts down all motors and agitator immediately.
-
-### Real-Time WebSocket
-- `ws://<host>:<port>/ws`
-  - Pushes full system telemetry and actuator states every 1 second or immediately upon actuator trigger.
+### Plant Config & Asset Photos:
+- `GET /api/config`: Returns active plant metadata and MQTT topic mappings.
+- `POST /api/config`: Updates topics and plant identity dynamically.
+- `GET /api/asset_images`: Returns active photo URLs for all 10 assets.
+- `POST /api/upload_asset_image`: Uploads custom real equipment photo (Base64).
+- `POST /api/reset_asset_image`: Resets photo to default 3D graphic.
 
 ---
 
-## 📡 MQTT Topic & Payload Reference
+## 📡 MQTT Topics & Telemetry Payloads
 
-### 1. Sensors Telemetry (`topic_sensors`)
-Published by plant sensor gateway:
-```json
-{
-  "motor_temperature": 42.5,
-  "velocity": 1.25,
-  "displacement": 35.8,
-  "acceleration": 0.45,
-  "frequency": 50.1,
-  "tank1": 54.6, "tank1_water_filled_mm": 32.4, "tank1_available_distance_mm": 54.6, "tank1_capacity_mm": 87,
-  "tank2": 77.0, "tank2_water_filled_mm": 0.0,  "tank2_available_distance_mm": 77.0, "tank2_capacity_mm": 77,
-  "tank3": 57.4, "tank3_water_filled_mm": 17.6, "tank3_available_distance_mm": 57.4, "tank3_capacity_mm": 75,
-  "tank4": 65.6, "tank4_water_filled_mm": 7.4,  "tank4_available_distance_mm": 65.6, "tank4_capacity_mm": 73,
-  "pressure_bar": 0.01,
-  "ph1": 8.31, "ph2": 7.23, "ph3": 7.23,
-  "turbidity_tank1": 169.3, "turbidity_tank2": 0.0, "turbidity_tank3": 0.2
-}
-```
-
-### 2. Controller Status (`topic_wtp_status`)
-Published by ESP32 Controller:
-```json
-{
-  "motor1": false,
-  "motor2": false,
-  "motor3": false,
-  "valve": "close",
-  "wifiConnected": true,
-  "wifiRSSI": -60,
-  "uptimeSeconds": 12450,
-  "ipAddress": "10.10.12.143"
-}
-```
-
-### 3. Agitator Status (`topic_agitator_status`)
-Published by Agitator Subsystem:
-```json
-{
-  "motor": false,
-  "flow_rate_lpm": 18.5,
-  "total_liters": 1420.0
-}
-```
+| Channel | Default Topic | Purpose |
+| :--- | :--- | :--- |
+| **Sensors** | `dts/wtp_uae/sensors` | Vibration, tank levels, pressure, pH, turbidity |
+| **Controller Status** | `dts/wtp-uae/wtp_controller/status` | ESP32 IP, RSSI, uptime, motor states (1-3), valve state |
+| **Agitator Status** | `dts/wtp-uae/agitator_1/status` | Agitator motor state, flow rate LPM, total liters |
+| **WTP Action** | `dts/wtp-uae/wtp_controller/action` | Actuator commands for Motors 1, 2, 3 and Sludge Valve |
+| **Agitator Action** | `dts/wtp-uae/agitator_1/action` | Actuator commands for Chemical Mixer Agitator |
 
 ---
 
@@ -263,94 +227,127 @@ Published by Agitator Subsystem:
 
 ```text
 docker-wtp-webapp/
-├── docker-compose.yml          # Container configuration with host volume mappings
-├── Dockerfile                  # Python 3.11 slim image definition
-├── requirements.txt            # FastAPI, Uvicorn, Paho-MQTT, Pydantic
-├── README.md                   # Complete system documentation
-├── web_app.py                  # FastAPI core, MQTT client, WebSocket hub
-├── db_manager.py               # SQLite WAL manager and CRUD methods
-├── data/                       # Host-persisted database directory
-│   └── wtp_history.db          # SQLite persistent database file
-├── static/
-│   ├── style.css               # SCADA glassmorphism design system
-│   ├── app.js                  # Overview page WebSocket & UI updater
-│   ├── process_app.js          # Monitoring page, charts & timeline historian
-│   └── images/                 # Default & user-uploaded asset photos
-│       ├── tank1.jpg ... tank4.jpg
-│       ├── motor1.jpg ... motor3.jpg
-│       └── sensor_pressure.jpg, sensor_vibration.jpg, sensor_flow.jpg
-└── templates/
-    ├── index.html              # Main SCADA Overview Page (/)
-    ├── process_monitoring.html # Modular Process Monitoring Page (/monitoring)
-    └── config.html             # Multi-Plant & Asset Config Page (/config)
+├── docker-compose.yml              # 3-Microservice composition & volume mounts
+├── db_manager.py                   # Shared SQLite WAL database manager
+├── web_app.py                      # Monolithic fallback runner (for local python dev)
+├── requirements.txt                # Unified requirements
+│
+├── services/                       # Decoupled Microservices
+│   ├── mqtt_collector/             # Microservice 1: Ingestion Daemon
+│   │   ├── collector.py            # Continuous HiveMQ subscriber & DB logger
+│   │   ├── Dockerfile
+│   │   └── requirements.txt
+│   ├── api_backend/                # Microservice 2: FastAPI API & WebSockets
+│   │   ├── main.py                 # REST endpoints, WebSocket hub, command dispatcher
+│   │   ├── Dockerfile
+│   │   └── requirements.txt
+│   └── web_frontend/               # Microservice 3: UI & Gateway
+│       ├── app.py                  # Jinja2 template server & reverse proxy
+│       ├── Dockerfile
+│       └── requirements.txt
+│
+├── data/                           # Host-persisted SQLite database directory
+│   └── wtp_history.db              # SQLite database file (WAL mode)
+│
+├── templates/                      # Modular HTML Templates (Jinja2)
+│   ├── base.html                   # Master layout (head, styles, scripts block)
+│   ├── components/                 # Reusable isolated components
+│   │   └── navbar.html             # Single source of truth navbar
+│   ├── index.html                  # Overview SCADA Dashboard (/)
+│   ├── stage1.html                 # Stage 1: Raw Water & Vibration (/stage1)
+│   ├── stage2.html                 # Stage 2: Coagulation & Dosing (/stage2)
+│   ├── sedimentation.html          # Sedimentation & Sludge Valve (/sedimentation)
+│   ├── stage3.html                 # Stage 3: Filtration & Flow (/stage3)
+│   ├── stage4.html                 # Stage 4: Treated Water Supply (/stage4)
+│   └── admin.html                  # System Operations Bar, Config & Photos (/admin)
+│
+└── static/                         # Assets & Client Logic
+    ├── style.css                   # Unified SCADA design system
+    ├── process_app.js              # Dedicated stage telemetry & historian charts
+    ├── app.js                      # Overview schematic animator
+    └── images/                     # Equipment photos (Tanks 1-4, Motors 1-3, Sensors)
 ```
 
 ---
 
 ## 🚀 Deployment & Container Operations
 
-### Starting the Application
+### Starting All 3 Microservices
 ```bash
 cd e:\WTP-UAE\docker-wtp-webapp
-docker-compose up -d --build
+docker compose up -d
 ```
 
-### Updating Code in Running Container Without Rebuilding
-You can copy updated files directly into the running container:
-```powershell
-docker cp db_manager.py dubai_wtp_dashboard:/app/db_manager.py
-docker cp web_app.py dubai_wtp_dashboard:/app/web_app.py
-docker cp templates/config.html dubai_wtp_dashboard:/app/templates/config.html
-docker cp templates/process_monitoring.html dubai_wtp_dashboard:/app/templates/process_monitoring.html
-docker cp templates/index.html dubai_wtp_dashboard:/app/templates/index.html
-docker cp static/style.css dubai_wtp_dashboard:/app/static/style.css
-docker cp static/process_app.js dubai_wtp_dashboard:/app/static/process_app.js
-docker restart dubai_wtp_dashboard
+### Rebuilding Images After Dependency Changes
+```bash
+docker compose up -d --build
+```
+
+### Checking Microservices Status
+```bash
+docker compose ps
+```
+Output:
+```text
+NAME                  IMAGE                                  STATUS         PORTS
+dubai_wtp_dashboard   docker-wtp-webapp-wtp-frontend-ui      Up (healthy)   0.0.0.0:5000->5000/tcp
+wtp_api_backend       docker-wtp-webapp-wtp-api-backend      Up (healthy)   0.0.0.0:8000->8000/tcp
+wtp_mqtt_collector    docker-wtp-webapp-wtp-mqtt-collector   Up (healthy)   
 ```
 
 ### Viewing Logs
+- View live MQTT collector data ingestion:
+  ```bash
+  docker logs -f wtp_mqtt_collector
+  ```
+- View API backend requests & WebSocket connections:
+  ```bash
+  docker logs -f wtp_api_backend
+  ```
+- View web frontend requests:
+  ```bash
+  docker logs -f dubai_wtp_dashboard
+  ```
+
+### Stopping the Services
 ```bash
-docker logs -f dubai_wtp_dashboard
+docker compose down
 ```
+
+### Running Locally Without Docker (Fallback)
+If you prefer running a single process directly on your host machine:
+```bash
+pip install -r requirements.txt
+python web_app.py
+```
+Visit `http://localhost:5000`.
 
 ---
 
-## 🛠️ Developer Guide: How to Add New Features
+## 🛠️ Developer Guide: Working on Page Designs Without Breaking Others
 
-### 1. Adding a New Sensor Metric
-1. **MQTT Telemetry (`web_app.py`)**:
-   - In `latest_telemetry` dictionary (approx. line 101), add your new field with a default value (e.g. `"chlorine_ppm": 0.0`).
-   - In `on_message()` callback, extract the new key from incoming JSON:
-     ```python
-     latest_telemetry["chlorine_ppm"] = float(p.get("chlorine_ppm", latest_telemetry["chlorine_ppm"]))
-     ```
-2. **Database Logging (`db_manager.py`)**:
-   - In `telemetry_history` table definition in `init_db()`, add the column `chlorine_ppm REAL`.
-   - In `log_telemetry_snapshot()`, add `telem.get("chlorine_ppm", 0.0)` to the `INSERT` query.
-3. **Frontend Display**:
-   - Add an HTML element with an ID (e.g. `<strong id="val-chlorine">0.0</strong>`) in [`index.html`](file:///e:/WTP-UAE/docker-wtp-webapp/templates/index.html) or [`process_monitoring.html`](file:///e:/WTP-UAE/docker-wtp-webapp/templates/process_monitoring.html).
-   - In `app.js` or `process_app.js`, update the element from incoming WebSocket payloads:
-     ```javascript
-     setText('val-chlorine', `${telemetry.chlorine_ppm.toFixed(2)} PPM`);
-     ```
+### Rule 1: Edit ONLY the Target Page Template
+- To redesign Stage 1, open [`templates/stage1.html`](file:///e:/WTP-UAE/docker-wtp-webapp/templates/stage1.html).
+- To redesign Stage 2, open [`templates/stage2.html`](file:///e:/WTP-UAE/docker-wtp-webapp/templates/stage2.html).
+- To redesign Sedimentation, open [`templates/sedimentation.html`](file:///e:/WTP-UAE/docker-wtp-webapp/templates/sedimentation.html).
+- To redesign Admin, open [`templates/admin.html`](file:///e:/WTP-UAE/docker-wtp-webapp/templates/admin.html).
 
-### 2. Adding a New Actuator / Controllable Device
-1. **Backend Handling (`web_app.py`)**:
-   - In `@app.post("/api/control")`, add your new target identifier (e.g. `"valve2"`):
-     ```python
-     elif target == "valve2":
-         payload = json.dumps({"valve2": state})
-         topic = TOPIC_WTP_ACTION
-     ```
-2. **Frontend Buttons**:
-   - Add action buttons in your template calling `sendActuatorCmd('valve2', true)` and `sendActuatorCmd('valve2', false)`.
+Because each template only provides content within `{% block content %}` and scripts within `{% block scripts %}`, any HTML structure or script adjustments in that file are **strictly isolated** to that specific route.
 
-### 3. Adding a New Chart / Trend Line
-1. In [`process_monitoring.html`](file:///e:/WTP-UAE/docker-wtp-webapp/templates/process_monitoring.html), add a `<canvas id="chart-mykey"></canvas>` wrapped inside a `.history-chart-card`.
-2. In `static/process_app.js`, add an entry to `initCharts()` using Chart.js, configure line colors, and attach `switchChartRange()` handlers.
+### Rule 2: Use Scoped CSS for Page-Specific Styles
+If you need custom CSS for a specific page, add it within `{% block head %}` inside that page template:
+```html
+{% block head %}
+<style>
+    /* Scoped strictly to this page */
+    .custom-stage-widget {
+        background: #1e293b;
+        border-radius: 12px;
+    }
+</style>
+{% endblock %}
+```
+This guarantees the styles will never leak into other pages.
 
-### 4. Adding a New Physical Asset Photo Card
-1. Add the new asset key to `VALID_ASSET_IDS` in [`web_app.py`](file:///e:/WTP-UAE/docker-wtp-webapp/web_app.py) (e.g. `"pump_booster"`).
-2. Place a fallback image in `static/images/pump_booster.jpg`.
-3. In [`templates/config.html`](file:///e:/WTP-UAE/docker-wtp-webapp/templates/config.html), add an asset card in the Physical Asset Section with thumbnail ID `thumb-pump_booster` and drop zone `drop-pump_booster`.
-4. In [`templates/process_monitoring.html`](file:///e:/WTP-UAE/docker-wtp-webapp/templates/process_monitoring.html), reference `<img id="img-pump_booster" ...>` in the equipment view.
+### Rule 3: Updating the Navbar Globally
+If you want to add a new navigation tab or change the site title, open [`templates/components/navbar.html`](file:///e:/WTP-UAE/docker-wtp-webapp/templates/components/navbar.html). It updates across all pages simultaneously without requiring edits to individual stage files.

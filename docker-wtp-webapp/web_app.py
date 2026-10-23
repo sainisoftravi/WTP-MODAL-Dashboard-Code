@@ -734,51 +734,53 @@ class MotorControlRequest(BaseModel):
 
 @app.get("/", response_class=HTMLResponse)
 async def get_dashboard(request: Request):
-    return templates.TemplateResponse(request=request, name="index.html")
+    return templates.TemplateResponse(request=request, name="index.html", context={"active_page": "overview"})
 
 @app.get("/stage1", response_class=HTMLResponse)
 @app.get("/raw-water", response_class=HTMLResponse)
 async def get_stage1_page(request: Request):
-    return templates.TemplateResponse(request=request, name="stage1.html")
+    return templates.TemplateResponse(request=request, name="stage1.html", context={"active_page": "stage1"})
 
 @app.get("/stage2", response_class=HTMLResponse)
 @app.get("/coagulation", response_class=HTMLResponse)
 async def get_stage2_page(request: Request):
-    return templates.TemplateResponse(request=request, name="stage2.html")
+    return templates.TemplateResponse(request=request, name="stage2.html", context={"active_page": "stage2"})
 
 @app.get("/sedimentation", response_class=HTMLResponse)
 async def get_sedimentation_page(request: Request):
-    return templates.TemplateResponse(request=request, name="sedimentation.html")
+    return templates.TemplateResponse(request=request, name="sedimentation.html", context={"active_page": "sedimentation"})
 
 @app.get("/stage3", response_class=HTMLResponse)
 @app.get("/filtration", response_class=HTMLResponse)
 async def get_stage3_page(request: Request):
-    return templates.TemplateResponse(request=request, name="stage3.html")
+    return templates.TemplateResponse(request=request, name="stage3.html", context={"active_page": "stage3"})
 
 @app.get("/stage4", response_class=HTMLResponse)
 @app.get("/supply", response_class=HTMLResponse)
 async def get_stage4_page(request: Request):
-    return templates.TemplateResponse(request=request, name="stage4.html")
+    return templates.TemplateResponse(request=request, name="stage4.html", context={"active_page": "stage4"})
 
 @app.get("/process", response_class=HTMLResponse)
 @app.get("/monitoring", response_class=HTMLResponse)
 async def get_process_monitoring(request: Request):
     stage = request.query_params.get("stage", "tank1").lower().strip()
     if stage in ("tank2", "stage2", "coagulation"):
-        return templates.TemplateResponse(request=request, name="stage2.html")
+        return templates.TemplateResponse(request=request, name="stage2.html", context={"active_page": "stage2"})
     elif stage in ("sedimentation", "sed", "valve"):
-        return templates.TemplateResponse(request=request, name="sedimentation.html")
+        return templates.TemplateResponse(request=request, name="sedimentation.html", context={"active_page": "sedimentation"})
     elif stage in ("tank3", "stage3", "filtration"):
-        return templates.TemplateResponse(request=request, name="stage3.html")
+        return templates.TemplateResponse(request=request, name="stage3.html", context={"active_page": "stage3"})
     elif stage in ("tank4", "stage4", "supply"):
-        return templates.TemplateResponse(request=request, name="stage4.html")
-    return templates.TemplateResponse(request=request, name="stage1.html")
+        return templates.TemplateResponse(request=request, name="stage4.html", context={"active_page": "stage4"})
+    return templates.TemplateResponse(request=request, name="stage1.html", context={"active_page": "stage1"})
 
+@app.get("/admin", response_class=HTMLResponse)
 @app.get("/config", response_class=HTMLResponse)
 @app.get("/configuration", response_class=HTMLResponse)
 @app.get("/asset_manager", response_class=HTMLResponse)
-async def get_config_page(request: Request):
-    return templates.TemplateResponse(request=request, name="config.html")
+async def get_admin_config_page(request: Request):
+    return templates.TemplateResponse(request=request, name="admin.html", context={"active_page": "admin"})
+
 
 @app.get("/api/telemetry")
 async def get_telemetry():

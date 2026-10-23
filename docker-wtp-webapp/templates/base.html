@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>{% block title %}Water Treatment Plant Dashboard{% endblock %}</title>
+    
+    <!-- Design & Fonts: Modern Industrial SCADA UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css?v=20261023_v300">
+    
+    <!-- Chart.js for Historical Telemetry Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Page Specific Styles / Head Blocks (Will never impact other pages) -->
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <div class="app-container">
+        <!-- Floating Toast Notification Banner -->
+        <div id="toast-container" class="toast-container"></div>
+
+        <!-- Universal Single-Source Header / Navbar -->
+        {% include "components/navbar.html" %}
+
+        <!-- Isolated Page-Specific Content Body -->
+        <main class="page-content-wrapper">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Universal SCADA Clock & Toast Helper -->
+    <script>
+        function updateUniversalClock() {
+            const clockEl = document.getElementById("live-clock");
+            if (clockEl) {
+                const now = new Date();
+                clockEl.textContent = now.toLocaleTimeString('en-GB');
+            }
+        }
+        setInterval(updateUniversalClock, 1000);
+        updateUniversalClock();
+
+        function showUniversalToast(message, type = 'info', duration = 3500) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = `toast-msg toast-${type}`;
+            const icon = type === 'success' ? 'fa-circle-check' : (type === 'error' ? 'fa-triangle-exclamation' : 'fa-info-circle');
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('fade-out');
+                setTimeout(() => toast.remove(), 400);
+            }, duration);
+        }
+    </script>
+
+    <!-- Page Specific Scripts (Will never impact other pages) -->
+    {% block scripts %}{% endblock %}
+</body>
+</html>

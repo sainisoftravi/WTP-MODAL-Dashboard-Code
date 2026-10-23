@@ -25,8 +25,7 @@
             <div class="brand">
                 <div class="logo-icon"><i class="fa-solid fa-water"></i></div>
                 <div>
-                    <h1>Water Treatment Plant Control and Monitoring System</h1>
-                    <p class="subtitle">Stage 1: Raw Water Intake, Influent Screening & Motor 1 Transfer</p>
+                    <h1 class="brand-title">Water Treatment Plant Dashboard</h1>
                 </div>
             </div>
 
@@ -38,60 +37,22 @@
                 <a href="/sedimentation" class="nav-tab"><i class="fa-solid fa-faucet-drip"></i> Sedimentation</a>
                 <a href="/stage3" class="nav-tab"><i class="fa-solid fa-filter"></i> Stage 3: Filter</a>
                 <a href="/stage4" class="nav-tab"><i class="fa-solid fa-faucet"></i> Stage 4: Supply</a>
-                <a href="/config" class="nav-tab"><i class="fa-solid fa-sliders"></i> Config</a>
+                <a href="/admin" class="nav-tab"><i class="fa-solid fa-user-shield"></i> Admin</a>
             </nav>
             
-            <div class="system-health">
-                <!-- HiveMQ Cloud Status -->
-                <div class="health-badge" id="badge-hivemq">
-                    <span class="pulse-dot"></span>
-                    <i class="fa-solid fa-cloud"></i>
-                    <span>HiveMQ: <strong id="val-hivemq">Connecting...</strong></span>
+            <div class="navbar-right">
+                <div class="scada-telemetry-badge">
+                    <span class="scada-pulse-dot"></span>
+                    <span>LIVE SCADA</span>
                 </div>
-
-                <!-- Controller Hardware WiFi & Dynamic IP -->
-                <div class="health-badge" id="badge-controller" title="WTP Multi-Motor Actuator Controller">
-                    <span class="pulse-dot"></span>
-                    <i class="fa-solid fa-microchip"></i>
-                    <span>WTP Ctrl: <strong id="val-ctrl-ip">Detecting...</strong> (<span id="val-ctrl-rssi">-- dBm</span>)</span>
-                </div>
-
-                <!-- Agitator Hardware WiFi & Dynamic IP -->
-                <div class="health-badge" id="badge-agitator" title="Agitator & Flow Pipeline Controller">
-                    <span class="pulse-dot"></span>
-                    <i class="fa-solid fa-wifi"></i>
-                    <span>Agitator: <strong id="val-agit-ip">Detecting...</strong> (<span id="val-agit-rssi">-- dBm</span>)</span>
-                </div>
-
-                <!-- Valve Status -->
-                <div class="health-badge" id="badge-valve">
-                    <i class="fa-solid fa-faucet-drip"></i>
-                    <span>Valve: <strong id="val-valve">idle</strong></span>
-                </div>
-
-                <!-- Controller Uptime -->
-                <div class="health-badge" id="badge-uptime">
-                    <i class="fa-solid fa-stopwatch"></i>
-                    <span>Uptime: <strong id="val-uptime">--</strong></span>
-                </div>
-
-                <!-- SQLite Persistent DB Status -->
-                <div class="health-badge db-badge" id="badge-db" title="Persistent SQLite Database Volume (/app/data/wtp_history.db)">
-                    <i class="fa-solid fa-database highlight-blue"></i>
-                    <span>DB: <strong id="val-db-status">SQLite (WAL)</strong></span>
-                </div>
-
-                <!-- Live Clock -->
-                <div class="health-badge clock-badge">
+                <div class="scada-clock-badge">
                     <i class="fa-regular fa-clock"></i>
                     <span id="live-clock">--:--:--</span>
                 </div>
-
-                <!-- Master Emergency Stop Button -->
-                <button type="button" id="btn-emergency-all" class="btn-emergency" title="Emergency Stop All Actuators">
-                    <i class="fa-solid fa-hand"></i>
-                    <span>EMERGENCY ALL OFF</span>
-                </button>
+                <a href="/admin" class="btn-admin-pill" title="Open Admin & System Diagnostics">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Admin</span>
+                </a>
             </div>
         </header>
 

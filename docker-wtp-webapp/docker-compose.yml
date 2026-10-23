@@ -1,16 +1,63 @@
 services:
-  wtp-dashboard:
-    build: .
+  wtp-mqtt-collector:
+    build:
+      context: .
+      dockerfile: services/mqtt_collector/Dockerfile
+    container_name: wtp_mqtt_collector
+    restart: always
+    volumes:
+      - ./data:/app/data
+      - ./db_manager.py:/app/db_manager.py
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_PATH=/app/data/wtp_history.db
+    networks:
+      - wtp-network
+
+  wtp-api-backend:
+    build:
+      context: .
+      dockerfile: services/api_backend/Dockerfile
+    container_name: wtp_api_backend
+    restart: always
+    volumes:
+      - ./data:/app/data
+      - ./static/images:/app/static/images
+      - ./db_manager.py:/app/db_manager.py
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PORT=8000
+      - HOST=0.0.0.0
+      - DB_PATH=/app/data/wtp_history.db
+    ports:
+      - "8000:8000"
+    networks:
+      - wtp-network
+    depends_on:
+      - wtp-mqtt-collector
+
+  wtp-frontend-ui:
+    build:
+      context: .
+      dockerfile: services/web_frontend/Dockerfile
     container_name: dubai_wtp_dashboard
     restart: always
     ports:
       - "${PORT:-5000}:5000"
     volumes:
-      - ./data:/app/data
-      - ./static/images:/app/static/images
+      - ./templates:/app/templates
+      - ./static:/app/static
     environment:
       - PYTHONUNBUFFERED=1
       - PORT=5000
       - HOST=0.0.0.0
-      - DB_PATH=/app/data/wtp_history.db
+      - API_BACKEND_URL=http://wtp-api-backend:8000
+      - API_WS_URL=ws://wtp-api-backend:8000/ws
+    networks:
+      - wtp-network
+    depends_on:
+      - wtp-api-backend
 
+networks:
+  wtp-network:
+    driver: bridge

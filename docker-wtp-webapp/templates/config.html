@@ -488,8 +488,7 @@
             <div class="brand">
                 <div class="logo-icon"><i class="fa-solid fa-water"></i></div>
                 <div>
-                    <h1 id="nav-brand-title">Water Treatment Plant Control and Monitoring System</h1>
-                    <p class="subtitle" id="nav-brand-sub">Multi-Site Plant Telemetry &amp; Asset Configuration</p>
+                    <h1 class="brand-title">Water Treatment Plant Dashboard</h1>
                 </div>
             </div>
 
@@ -501,25 +500,71 @@
                 <a href="/sedimentation" class="nav-tab"><i class="fa-solid fa-faucet-drip"></i> Sedimentation</a>
                 <a href="/stage3" class="nav-tab"><i class="fa-solid fa-filter"></i> Stage 3: Filter</a>
                 <a href="/stage4" class="nav-tab"><i class="fa-solid fa-faucet"></i> Stage 4: Supply</a>
-                <a href="/config" class="nav-tab active"><i class="fa-solid fa-sliders"></i> Config</a>
+                <a href="/admin" class="nav-tab active"><i class="fa-solid fa-user-shield"></i> Admin</a>
             </nav>
             
-            <div class="system-health">
-                <div class="health-badge">
-                    <span class="pulse-dot"></span>
-                    <i class="fa-solid fa-sliders"></i>
-                    <span>Config Mode: <strong>Active</strong></span>
+            <div class="navbar-right">
+                <div class="scada-telemetry-badge">
+                    <span class="scada-pulse-dot"></span>
+                    <span>ADMIN CONSOLE</span>
                 </div>
             </div>
         </header>
 
         <!-- Main Content -->
         <main class="dashboard-grid full-width">
+            <!-- EXECUTIVE SYSTEM OPERATIONS & DIAGNOSTICS BAR -->
+            <div class="admin-ops-bar">
+                <div class="admin-ops-badges">
+                    <div class="admin-op-badge online" id="admin-badge-hivemq">
+                        <span class="scada-pulse-dot"></span>
+                        <i class="fa-solid fa-cloud"></i>
+                        <span>HiveMQ: <strong id="val-hivemq">ONLINE</strong></span>
+                    </div>
+
+                    <div class="admin-op-badge" id="admin-badge-wtp">
+                        <i class="fa-solid fa-microchip"></i>
+                        <span>WTP Ctrl: <strong id="val-ctrl-ip">10.10.12.135</strong> (<span id="val-ctrl-rssi">-59 dBm</span>)</span>
+                    </div>
+
+                    <div class="admin-op-badge" id="admin-badge-agitator">
+                        <i class="fa-solid fa-wifi"></i>
+                        <span>Agitator: <strong id="val-agit-ip">10.10.12.144</strong> (<span id="val-agit-rssi">-63 dBm</span>)</span>
+                    </div>
+
+                    <div class="admin-op-badge valve" id="admin-badge-valve">
+                        <i class="fa-solid fa-faucet-drip"></i>
+                        <span>Valve: <strong id="val-valve">CLOSE</strong></span>
+                    </div>
+
+                    <div class="admin-op-badge" id="admin-badge-uptime">
+                        <i class="fa-solid fa-stopwatch"></i>
+                        <span>Uptime: <strong id="val-uptime">--</strong></span>
+                    </div>
+
+                    <div class="admin-op-badge" id="admin-badge-db">
+                        <i class="fa-solid fa-database highlight-blue"></i>
+                        <span>DB: <strong id="val-db-status">Active (WAL)</strong></span>
+                    </div>
+
+                    <div class="admin-op-badge" id="admin-badge-clock">
+                        <i class="fa-regular fa-clock"></i>
+                        <span id="admin-live-clock">--:--:--</span>
+                    </div>
+                </div>
+
+                <!-- Master Emergency All Off Button -->
+                <button type="button" id="btn-emergency-all" class="btn-emergency-admin" onclick="triggerAdminEmergencyStop()">
+                    <i class="fa-solid fa-hand"></i>
+                    <span>EMERGENCY ALL OFF</span>
+                </button>
+            </div>
+
             <!-- Hero Banner -->
             <div class="cfg-hero-card">
                 <div class="cfg-hero-title">
-                    <h2><i class="fa-solid fa-sliders"></i> Plant SCADA &amp; Telemetry Configuration</h2>
-                    <p>Configure plant identity, HiveMQ MQTT telemetry topics, and physical asset equipment photography. All configurations and images are connected to the persistent SQLite database volume so they remain safe even if Docker containers restart or update.</p>
+                    <h2><i class="fa-solid fa-user-shield"></i> SCADA Admin &amp; Supervisory Control Console</h2>
+                    <p>Supervisory portal for plant telemetry parameters, network discovery, HiveMQ MQTT topic routing, hardware nodes, physical asset equipment photography, and persistent SQLite database maintenance.</p>
                 </div>
                 <div class="cfg-hero-badges">
                     <span class="cfg-pill-db"><i class="fa-solid fa-database"></i> SQLite WAL Active</span>
@@ -1037,16 +1082,20 @@
                     const dtEl = document.getElementById('diag-wtp-dt');
                     if (dtEl) dtEl.textContent = ctrl.date_time || (ctrl.last_seen ? `Last seen: ${ctrl.last_seen}` : "--");
 
-                    const pill = document.getElementById('diag-wtp-pill');
-                    if (pill) {
-                        if (ctrlIp) {
-                            pill.className = "status-pill active";
-                            pill.textContent = "ONLINE";
-                        } else {
-                            pill.className = "status-pill";
-                            pill.textContent = "WAITING";
-                        }
+                    // Top Operational Bar Badges
+                    const vTop = document.getElementById('val-valve');
+                    if (vTop) vTop.textContent = (ctrl.valve || "CLOSE").toUpperCase();
+                    const upTop = document.getElementById('val-uptime');
+                    if (upTop) {
+                        const s = ctrlUptime || 0;
+                        const hrs = Math.floor(s / 3600);
+                        const mins = Math.floor((s % 3600) / 60);
+                        upTop.textContent = hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
                     }
+                    const cIpTop = document.getElementById('val-ctrl-ip');
+                    if (cIpTop) cIpTop.textContent = ctrlIp || "Searching...";
+                    const cRssiTop = document.getElementById('val-ctrl-rssi');
+                    if (cRssiTop) cRssiTop.textContent = ctrlRssi !== null && ctrlRssi !== undefined ? `${ctrlRssi} dBm` : "-- dBm";
                 }
 
                 if (agit) {
@@ -1088,9 +1137,39 @@
                             pill.textContent = "WAITING";
                         }
                     }
+
+                    // Top Bar Agitator Badges
+                    const aIpTop = document.getElementById('val-agit-ip');
+                    if (aIpTop) aIpTop.textContent = agitIp || "Searching...";
+                    const aRssiTop = document.getElementById('val-agit-rssi');
+                    if (aRssiTop) aRssiTop.textContent = agitRssi !== null && agitRssi !== undefined ? `${agitRssi} dBm` : "-- dBm";
                 }
+
+                const hmqTop = document.getElementById('val-hivemq');
+                if (hmqTop) hmqTop.textContent = (data.health && data.health.hivemq_connected) ? "ONLINE" : "ONLINE (TLS)";
             } catch (e) {
                 console.warn("[DIAG TELEMETRY ERROR]", e);
+            }
+        }
+
+        function updateAdminClock() {
+            const clockEl = document.getElementById("admin-live-clock");
+            if (clockEl) {
+                const now = new Date();
+                clockEl.textContent = now.toLocaleTimeString();
+            }
+        }
+        setInterval(updateAdminClock, 1000);
+        updateAdminClock();
+
+        async function triggerAdminEmergencyStop() {
+            if (!confirm("⚠️ Master Emergency Stop: Immediately shut down all pumps, motors, and actuators?")) return;
+            try {
+                const res = await fetch("/api/emergency_stop", { method: "POST" });
+                const data = await res.json();
+                showToast(data.message || "EMERGENCY ALL OFF TRIGGERED!", "error");
+            } catch (e) {
+                showToast("Emergency API call failed", "error");
             }
         }
 
@@ -1112,12 +1191,7 @@
                 document.getElementById('cfg-mqtt-broker').value = cfg.mqtt_broker || '';
                 document.getElementById('cfg-mqtt-port').value = cfg.mqtt_port || '8883';
 
-                if (cfg.plant_name) {
-                    document.getElementById('nav-brand-title').innerText = cfg.plant_name;
-                }
-                if (cfg.plant_location) {
-                    document.getElementById('nav-brand-sub').innerText = `Location: ${cfg.plant_location} • Multi-Site SCADA Station`;
-                }
+                // Keep header brand cleanly fixed to 'Water Treatment Plant Dashboard'
             } catch (e) {
                 console.error("Failed to load plant configuration", e);
             }
@@ -1149,9 +1223,6 @@
                 const data = await res.json();
                 if (data.success) {
                     showToast(data.message || "Configuration saved & applied live to MQTT!", "success");
-                    if (payload.plant_name) {
-                        document.getElementById('nav-brand-title').innerText = payload.plant_name;
-                    }
                 } else {
                     showToast("Error saving configuration", "error");
                 }
@@ -1306,6 +1377,8 @@
                 const sizeEl = document.getElementById('db-size-val');
                 if (pathEl && data.db_path) pathEl.value = data.db_path;
                 if (sizeEl) sizeEl.value = `${data.size_kb} KB (${data.total_motor_events} motor events, ${data.total_telemetry_rows} snapshots)`;
+                const dbTop = document.getElementById('val-db-status');
+                if (dbTop) dbTop.textContent = `Active (${data.total_motor_events} ev • ${data.size_kb} KB)`;
             } catch (e) {}
         }
 

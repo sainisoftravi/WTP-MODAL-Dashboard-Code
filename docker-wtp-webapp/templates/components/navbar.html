@@ -1,0 +1,28 @@
+<!-- Reusable Single-Source Navbar Component -->
+<header class="navbar">
+    <div class="brand">
+        <div class="logo-icon"><i class="fa-solid fa-water"></i></div>
+        <div>
+            <h1 class="brand-title" style="white-space: nowrap; margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: 0.3px;">Water Treatment Plant Dashboard</h1>
+        </div>
+    </div>
+
+    <!-- Page Navigation Tabs -->
+    <nav class="page-nav">
+        <a href="/" class="nav-tab {% if active_page == 'overview' or active_page == 'index' %}active{% endif %}"><i class="fa-solid fa-gauge-high"></i> Overview</a>
+        <a href="/stage1" class="nav-tab {% if active_page == 'stage1' %}active{% endif %}"><i class="fa-solid fa-faucet-drip"></i> Stage 1: Raw</a>
+        <a href="/stage2" class="nav-tab {% if active_page == 'stage2' %}active{% endif %}"><i class="fa-solid fa-arrows-spin"></i> Stage 2: Coagulation</a>
+        <a href="/sedimentation" class="nav-tab {% if active_page == 'sedimentation' %}active{% endif %}"><i class="fa-solid fa-faucet-drip"></i> Sedimentation</a>
+        <a href="/stage3" class="nav-tab {% if active_page == 'stage3' %}active{% endif %}"><i class="fa-solid fa-filter"></i> Stage 3: Filter</a>
+        <a href="/stage4" class="nav-tab {% if active_page == 'stage4' %}active{% endif %}"><i class="fa-solid fa-faucet"></i> Stage 4: Supply</a>
+        <a href="/admin" class="nav-tab {% if active_page == 'admin' %}active{% endif %}"><i class="fa-solid fa-user-shield"></i> Admin</a>
+    </nav>
+    
+    <div class="navbar-right">
+        <div class="scada-telemetry-badge">
+            <span class="scada-pulse-dot"></span>
+            <span>TELEMETRY: <strong id="header-telem-status" style="color: #10b981;">LIVE (1s)</strong></span>
+        </div>
+        <div class="nav-clock" id="live-clock">--:--:--</div>
+    </div>
+</header>

@@ -92,6 +92,15 @@ def init_db():
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
         """)
+
+        # 5. Persistent Live State Table (for Microservices Inter-Process Sync)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS live_state (
+                key TEXT PRIMARY KEY,
+                value_json TEXT NOT NULL,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+        """)
     conn.close()
     print(f"[SQLITE INIT] Initialized WTP SQLite database at: {DB_PATH}")
 
@@ -953,4 +962,59 @@ def delete_db_asset_image(asset_id: str):
         return False
     finally:
         conn.close()
+
+def save_live_state(key: str, data: dict):
+    """Save or update real-time microservices state payload (telemetry, controller, agitator, health)"""
+    conn = get_db()
+    try:
+        with conn:
+            conn.execute("""
+                INSERT INTO live_state (key, value_json, updated_at)
+                VALUES (?, ?, CURRENT_TIMESTAMP)
+                ON CONFLICT(key) DO UPDATE SET
+                    value_json = excluded.value_json,
+                    updated_at = CURRENT_TIMESTAMP;
+            """, (key, json.dumps(data)))
+        return True
+    except Exception as e:
+        print(f"[SQLITE ERROR] Failed to save live state for {key}: {e}")
+        return False
+    finally:
+        conn.close()
+
+def get_live_state(key: str, default=None):
+    """Retrieve real-time microservices state payload"""
+    conn = get_db()
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT value_json FROM live_state WHERE key = ?", (key,))
+        row = cur.fetchone()
+        if row and row[0]:
+            return json.loads(row[0])
+        return default
+    except Exception as e:
+        print(f"[SQLITE ERROR] Failed to read live state for {key}: {e}")
+        return default
+    finally:
+        conn.close()
+
+def get_all_live_states():
+    """Retrieve all synchronized live states across microservices"""
+    conn = get_db()
+    states = {}
+    try:
+        cur = conn.cursor()
+        cur.execute("SELECT key, value_json FROM live_state;")
+        for row in cur.fetchall():
+            try:
+                states[row[0]] = json.loads(row[1])
+            except Exception:
+                pass
+        return states
+    except Exception as e:
+        print(f"[SQLITE ERROR] Failed to get all live states: {e}")
+        return {}
+    finally:
+        conn.close()
+
 
