@@ -1,0 +1,36 @@
+WTP 
+																					This Value Will use into the ROI
+  timestamp               => "&WTP_Modal_timestamp"               =>  $[{"key":"timestamp","value":"&WTP_Modal_timestamp"}]
+  ph1                     => "&WTP_Modal_ph1"                     =>  $[{"key":"ph1","value":"&WTP_Modal_ph1"}]
+  ph1_temp                => "&WTP_Modal_ph1_temp"                =>  $[{"key":"ph1_temp","value":"&WTP_Modal_ph1_temp"}]
+  ph2                     => "&WTP_Modal_ph2"                     =>  $[{"key":"ph2","value":"&WTP_Modal_ph2"}]
+  ph2_temp                => "&WTP_Modal_ph2_temp"                =>  $[{"key":"ph2_temp","value":"&WTP_Modal_ph2_temp"}]
+  vib_temp                => "&WTP_Modal_vib_temp"                =>  $[{"key":"vib_temp","value":"&WTP_Modal_vib_temp"}]
+  velocity                => "&WTP_Modal_velocity"                =>  $[{"key":"velocity","value":"&WTP_Modal_velocity"}]
+  displacement            => "&WTP_Modal_displacement"            =>  $[{"key":"displacement","value":"&WTP_Modal_displacement"}]
+  acceleration            => "&WTP_Modal_acceleration"            =>  $[{"key":"acceleration","value":"&WTP_Modal_acceleration"}]
+  frequency               => "&WTP_Modal_frequency"               =>  $[{"key":"frequency","value":"&WTP_Modal_frequency"}]
+  tank1                   => "&WTP_Modal_tank1"                   =>  $[{"key":"tank1","value":"&WTP_Modal_tank1"}]
+  tank2                   => "&WTP_Modal_tank2"                   =>  $[{"key":"tank2","value":"&WTP_Modal_tank2"}]
+  tank3                   => "&WTP_Modal_tank3"                   =>  $[{"key":"tank3","value":"&WTP_Modal_tank3"}]
+  tank4                   => "&WTP_Modal_tank4"                   =>  $[{"key":"tank4","value":"&WTP_Modal_tank4"}]
+  
+  turbidity_tank1			"&WTP_Modal_turbidity_tank1"		=>		$[{"key":"turbidity_tank1","value":"&WTP_Modal_turbidity_tank1"}]
+  
+  turbidity_tank2			"&WTP_Modal_turbidity_tank2"				$[{"key":"turbidity_tank2","value":"&WTP_Modal_turbidity_tank1"}]
+
+
+WTP 
+
+agitator_1 Motor ON   =>    http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=dts/wtp/agitator_1/action&message=motor&status=true
+agitator_1 Motor OFF  =>    http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=dts/wtp/agitator_1/action&message=motor&status=false
+
+wtp_controller Motor1 ON   =>    http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=dts/wtp/wtp_controller/action&message=motor1&status=true
+wtp_controller Motor1 OFF  =>    http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=dts/wtp/wtp_controller/action&message=motor1&status=false
+
+wtp_controller Motor2 ON   =>    http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=dts/wtp/wtp_controller/action&message=motor2&status=true
+wtp_controller Motor2 OFF  =>    http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=dts/wtp/wtp_controller/action&message=motor2&status=false
+
+wtp_controller valve ON   =>    http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=dts/wtp/wtp_controller/action&message=valve&status=open
+wtp_controller valve OFF  =>    http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=dts/wtp/wtp_controller/action&message=valve&status=close
+

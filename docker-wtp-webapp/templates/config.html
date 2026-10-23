@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant & Telemetry Configuration - Water Treatment Plant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css?v=30">
+    <style>
+        .cfg-hero-card {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-radius: 16px;
+            padding: 24px 28px;
+            color: #ffffff;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .cfg-hero-title h2 {
+            font-size: 22px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+        .cfg-hero-title p {
+            color: #94a3b8;
+            font-size: 13.5px;
+            max-width: 800px;
+            line-height: 1.45;
+        }
+        .cfg-hero-badges {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .cfg-pill-db {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #34d399;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .btn-cfg-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #0284c7;
+            color: #ffffff;
+            padding: 9px 18px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+        }
+        .btn-cfg-back:hover {
+            background: #0369a1;
+            transform: translateY(-1px);
+        }
+
+        /* Section Cards */
+        .cfg-section-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.04);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        .cfg-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 14px;
+            margin-bottom: 20px;
+            border-bottom: 1.5px solid #f1f5f9;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .cfg-section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .cfg-section-title i {
+            color: #0284c7;
+        }
+        .cfg-section-sub {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        /* Form Grid */
+        .cfg-grid-two {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+        .cfg-grid-three {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 18px;
+        }
+        .cfg-form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .cfg-form-group.full-span {
+            grid-column: 1 / -1;
+        }
+        .cfg-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .cfg-input {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1.5px solid #cbd5e1;
+            font-size: 13.5px;
+            font-family: 'Outfit', sans-serif;
+            color: #0f172a;
+            background: #f8fafc;
+            transition: all 0.2s ease;
+        }
+        .cfg-input.code-font {
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 13px;
+            font-weight: 600;
+            color: #0369a1;
+            background: #f0f9ff;
+            border-color: #bae6fd;
+        }
+        .cfg-input:focus {
+            outline: none;
+            border-color: #0284c7;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+        .cfg-hint {
+            font-size: 11.5px;
+            color: #64748b;
+        }
+
+        /* Topic Badge Tags */
+        .topic-badge-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+            font-size: 11.5px;
+        }
+        .topic-badge {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-family: monospace;
+        }
+
+        .cfg-btn-bar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+        }
+        .btn-save-cfg {
+            background: #0284c7;
+            color: #ffffff;
+            border: none;
+            padding: 11px 24px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+        }
+        .btn-save-cfg:hover {
+            background: #0369a1;
+            transform: translateY(-1px);
+        }
+        .btn-reset-cfg {
+            background: #ffffff;
+            color: #64748b;
+            border: 1px solid #cbd5e1;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+        .btn-reset-cfg:hover {
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        /* Multi-Plant Notice Callout */
+        .callout-box {
+            background: #eff6ff;
+            border-left: 4px solid #0284c7;
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+        .callout-box i {
+            color: #0284c7;
+            font-size: 18px;
+            margin-top: 2px;
+        }
+        .callout-box h4 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e3a8a;
+            margin-bottom: 3px;
+        }
+        .callout-box p {
+            font-size: 12.5px;
+            color: #1e40af;
+            line-height: 1.45;
+            margin: 0;
+        }
+
+        /* Asset Grid */
+        .asset-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .asset-card {
+            background: #f8fafc;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            padding: 16px 18px;
+            display: grid;
+            grid-template-columns: 200px 1fr 320px;
+            gap: 20px;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+        .asset-card:hover {
+            background: #ffffff;
+            border-color: #cbd5e1;
+            box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.06);
+        }
+        .asset-thumb-col {
+            position: relative;
+            width: 100%;
+            height: 135px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #0f172a;
+            border: 1px solid #cbd5e1;
+        }
+        .asset-thumb-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        .asset-thumb-img:hover {
+            transform: scale(1.04);
+        }
+        .asset-status-badge {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            z-index: 2;
+        }
+        .badge-default {
+            background: rgba(15, 23, 42, 0.85);
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .badge-custom {
+            background: #059669;
+            color: #ffffff;
+            border: 1px solid #34d399;
+        }
+        .asset-info-col {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .asset-tag-pill {
+            align-self: flex-start;
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: #e2e8f0;
+            color: #334155;
+            letter-spacing: 0.3px;
+        }
+        .asset-name {
+            font-size: 16px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0;
+        }
+        .asset-desc {
+            font-size: 12.5px;
+            color: #64748b;
+            line-height: 1.4;
+            margin: 0;
+        }
+        .asset-upload-col {
+            background: #ffffff;
+            border: 1.5px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+        .asset-upload-col.drag-over {
+            border-color: #0284c7;
+            background: #f0f9ff;
+        }
+        .upload-btn-row {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+        .btn-asset-pick {
+            flex: 1;
+            background: #0284c7;
+            color: #ffffff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+        .btn-asset-pick:hover {
+            background: #0369a1;
+        }
+        .btn-asset-reset {
+            background: #ffffff;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-asset-reset:hover {
+            background: #fee2e2;
+        }
+
+        /* Lightbox modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-box {
+            background: #ffffff;
+            border-radius: 16px;
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+        }
+        .modal-header {
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .btn-modal-close {
+            background: #f1f5f9;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            color: #64748b;
+        }
+        .modal-img-container {
+            width: 100%;
+            max-height: 560px;
+            background: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-img-container img {
+            max-width: 100%;
+            max-height: 560px;
+            object-fit: contain;
+        }
+
+        @media (max-width: 1024px) {
+            .cfg-grid-two, .cfg-grid-three {
+                grid-template-columns: 1fr;
+            }
+            .asset-card {
+                grid-template-columns: 1fr;
+            }
+            .asset-thumb-col {
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Floating Toast Notification Banner -->
+        <div id="toast-container" class="toast-container"></div>
+
+        <!-- Top Navigation Header -->
+        <header class="navbar">
+            <div class="brand">
+                <div class="logo-icon"><i class="fa-solid fa-water"></i></div>
+                <div>
+                    <h1 id="nav-brand-title">Water Treatment Plant Control and Monitoring System</h1>
+                    <p class="subtitle" id="nav-brand-sub">Multi-Site Plant Telemetry &amp; Asset Configuration</p>
+                </div>
+            </div>
+
+            <!-- Page Navigation Tabs -->
+            <nav class="page-nav">
+                <a href="/" class="nav-tab"><i class="fa-solid fa-gauge-high"></i> Overview</a>
+                <a href="/stage1" class="nav-tab"><i class="fa-solid fa-faucet-drip"></i> Stage 1: Raw</a>
+                <a href="/stage2" class="nav-tab"><i class="fa-solid fa-arrows-spin"></i> Stage 2: Coagulation</a>
+                <a href="/sedimentation" class="nav-tab"><i class="fa-solid fa-faucet-drip"></i> Sedimentation</a>
+                <a href="/stage3" class="nav-tab"><i class="fa-solid fa-filter"></i> Stage 3: Filter</a>
+                <a href="/stage4" class="nav-tab"><i class="fa-solid fa-faucet"></i> Stage 4: Supply</a>
+                <a href="/config" class="nav-tab active"><i class="fa-solid fa-sliders"></i> Config</a>
+            </nav>
+            
+            <div class="system-health">
+                <div class="health-badge">
+                    <span class="pulse-dot"></span>
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Config Mode: <strong>Active</strong></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="dashboard-grid full-width">
+            <!-- Hero Banner -->
+            <div class="cfg-hero-card">
+                <div class="cfg-hero-title">
+                    <h2><i class="fa-solid fa-sliders"></i> Plant SCADA &amp; Telemetry Configuration</h2>
+                    <p>Configure plant identity, HiveMQ MQTT telemetry topics, and physical asset equipment photography. All configurations and images are connected to the persistent SQLite database volume so they remain safe even if Docker containers restart or update.</p>
+                </div>
+                <div class="cfg-hero-badges">
+                    <span class="cfg-pill-db"><i class="fa-solid fa-database"></i> SQLite WAL Active</span>
+                    <a href="/monitoring" class="btn-cfg-back"><i class="fa-solid fa-gauge"></i> Open Live SCADA</a>
+                </div>
+            </div>
+
+            <!-- Multi-Site Callout -->
+            <div class="callout-box">
+                <i class="fa-solid fa-circle-info"></i>
+                <div>
+                    <h4>Multi-Plant &amp; Location Support</h4>
+                    <p>If you have this same WTP software deployed across multiple physical locations (e.g., Dubai Plant #1, Abu Dhabi Plant #2), update the MQTT topic names and plant profile below. Changes are applied live without needing to recompile or modify source code.</p>
+                </div>
+            </div>
+
+            <!-- SECTION 1: PLANT PROFILE & LOCATION IDENTITY -->
+            <div class="cfg-section-card">
+                <div class="cfg-section-header">
+                    <div>
+                        <div class="cfg-section-title"><i class="fa-solid fa-building"></i> Plant Profile &amp; Location Identity</div>
+                        <div class="cfg-section-sub">Identify this specific installation in multi-site supervisory dashboards</div>
+                    </div>
+                </div>
+
+                <div class="cfg-grid-three">
+                    <div class="cfg-form-group">
+                        <label class="cfg-label" for="cfg-plant-name"><i class="fa-solid fa-industry"></i> Plant / Facility Name</label>
+                        <input type="text" class="cfg-input" id="cfg-plant-name" placeholder="e.g. Dubai WTP SCADA Plant #1">
+                        <span class="cfg-hint">Display name shown on header and reporting</span>
+                    </div>
+
+                    <div class="cfg-form-group">
+                        <label class="cfg-label" for="cfg-plant-loc"><i class="fa-solid fa-location-dot"></i> Geographic Location / Site</label>
+                        <input type="text" class="cfg-input" id="cfg-plant-loc" placeholder="e.g. Dubai Industrial City, UAE">
+                        <span class="cfg-hint">Physical site address or jurisdiction code</span>
+                    </div>
+
+                    <div class="cfg-form-group">
+                        <label class="cfg-label" for="cfg-station-id"><i class="fa-solid fa-hashtag"></i> Station Hardware ID</label>
+                        <input type="text" class="cfg-input code-font" id="cfg-station-id" placeholder="e.g. WTP-STATION-01">
+                        <span class="cfg-hint">Unique node identifier for this controller station</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: HIVEMQ MQTT TOPICS CONFIGURATION -->
+            <div class="cfg-section-card">
+                <div class="cfg-section-header">
+                    <div>
+                        <div class="cfg-section-title"><i class="fa-solid fa-satellite-dish"></i> HiveMQ MQTT Telemetry &amp; Command Topics</div>
+                        <div class="cfg-section-sub">Define exact MQTT broker topics for inflow telemetry and actuation command dispatch</div>
+                    </div>
+                    <button type="button" class="btn-reset-cfg" onclick="restoreDefaultTopics()"><i class="fa-solid fa-rotate-left"></i> Reset to Default Topics</button>
+                </div>
+
+                <div class="cfg-grid-two">
+                    <!-- Sensor Telemetry Topic -->
+                    <div class="cfg-form-group">
+                        <label class="cfg-label" for="cfg-topic-sensors">
+                            <i class="fa-solid fa-flask"></i> Sensors Telemetry Topic (Inflow)
+                        </label>
+                        <input type="text" class="cfg-input code-font" id="cfg-topic-sensors" placeholder="dts/wtp_uae/sensors">
+                        <span class="cfg-hint">Publishes Tanks 1-4 mm levels, Raw/Pure pH, Turbidity NTU, Vibration, Pressure</span>
+                        <div class="topic-badge-row">Default: <span class="topic-badge">dts/wtp_uae/sensors</span></div>
+                    </div>
+
+                    <!-- Controller Status Topic -->
+                    <div class="cfg-form-group">
+                        <label class="cfg-label" for="cfg-topic-wtp-status">
+                            <i class="fa-solid fa-power-off"></i> WTP Controller Status Topic
+                        </label>
+                        <input type="text" class="cfg-input code-font" id="cfg-topic-wtp-status" placeholder="dts/wtp-uae/wtp_controller/status">
+                        <span class="cfg-hint">Receives live states: <code>motor1</code>, <code>motor2</code>, <code>motor3</code>, valve status</span>
+                        <div class="topic-badge-row">Default: <span class="topic-badge">dts/wtp-uae/wtp_controller/status</span></div>
+                    </div>
+
+                    <!-- Agitator Status Topic -->
+                    <div class="cfg-form-group">
+                        <label class="cfg-label" for="cfg-topic-agitator-status">
+                            <i class="fa-solid fa-rotate"></i> Agitator &amp; Flow Meter Status Topic
+                        </label>
+                        <input type="text" class="cfg-input code-font" id="cfg-topic-agitator-status" placeholder="dts/wtp-uae/agitator_1/status">
+                        <span class="cfg-hint">Receives agitator motor state, flow rate (LPM), and cumulative volume</span>
+                        <div class="topic-badge-row">Default: <span class="topic-badge">dts/wtp-uae/agitator_1/status</span></div>
+                    </div>
+
+                    <!-- Controller Action Command Topic -->
+                    <div class="cfg-form-group">
+                        <label class="cfg-label" for="cfg-topic-wtp-action">
+                            <i class="fa-solid fa-paper-plane"></i> WTP Controller Action Topic (Publish)
+                        </label>
+                        <input type="text" class="cfg-input code-font" id="cfg-topic-wtp-action" placeholder="dts/wtp-uae/wtp_controller/action">
+                        <span class="cfg-hint">Commands dispatched to Start/Stop Motor 1, Motor 2, Motor 3</span>
+                        <div class="topic-badge-row">Default: <span class="topic-badge">dts/wtp-uae/wtp_controller/action</span></div>
+                    </div>
+
+                    <!-- Agitator Action Command Topic -->
+                    <div class="cfg-form-group">
+                        <label class="cfg-label" for="cfg-topic-agitator-action">
+                            <i class="fa-solid fa-paper-plane"></i> Agitator Action Topic (Publish)
+                        </label>
+                        <input type="text" class="cfg-input code-font" id="cfg-topic-agitator-action" placeholder="dts/wtp-uae/agitator_1/action">
+                        <span class="cfg-hint">Commands dispatched to Start/Stop Tank 2 chemical mixer agitator</span>
+                        <div class="topic-badge-row">Default: <span class="topic-badge">dts/wtp-uae/agitator_1/action</span></div>
+                    </div>
+
+                    <!-- Broker Host & Port -->
+                    <div class="cfg-form-group">
+                        <label class="cfg-label" for="cfg-mqtt-broker">
+                            <i class="fa-solid fa-cloud"></i> HiveMQ Cloud Broker Host &amp; Port
+                        </label>
+                        <div style="display:flex; gap:8px;">
+                            <input type="text" class="cfg-input code-font" id="cfg-mqtt-broker" placeholder="HiveMQ Host" style="flex:3;">
+                            <input type="text" class="cfg-input code-font" id="cfg-mqtt-port" placeholder="8883" style="flex:1;">
+                        </div>
+                        <span class="cfg-hint">Default port 8883 (TLS Secure Socket Layer)</span>
+                    </div>
+                </div>
+
+                <!-- Save Topics Button Bar -->
+                <div class="cfg-btn-bar">
+                    <button type="button" class="btn-save-cfg" onclick="savePlantConfiguration()">
+                        <i class="fa-solid fa-floppy-disk"></i> Save &amp; Apply Configuration to Database
+                    </button>
+                </div>
+            </div>
+
+            <!-- SECTION 2.5: LIVE HARDWARE CONTROLLERS & DYNAMIC NETWORK MONITOR -->
+            <div class="cfg-section-card">
+                <div class="cfg-section-header">
+                    <div>
+                        <div class="cfg-section-title"><i class="fa-solid fa-network-wired"></i> Live Hardware Controllers &amp; Dynamic Network Monitor</div>
+                        <div class="cfg-section-sub">Real-time IP discovery, WiFi signal strength, gateway, subnet, and cloud telemetry links across changing plant locations</div>
+                    </div>
+                    <span class="cfg-pill-db" id="diag-refresh-pill"><i class="fa-solid fa-arrows-rotate"></i> Auto-Updating Live</span>
+                </div>
+
+                <div class="cfg-grid-two">
+                    <!-- Controller 1: WTP Multi-Motor Controller -->
+                    <div class="card" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:20px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid #e2e8f0;">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <i class="fa-solid fa-microchip" style="font-size:22px; color:#0284c7;"></i>
+                                <div>
+                                    <h3 style="font-size:16px; font-weight:700; margin:0; color:#0f172a;">WTP Controller (ESP32)</h3>
+                                    <span style="font-size:12px; color:#64748b;">Motors 1-3 &amp; Solenoid Valve Node</span>
+                                </div>
+                            </div>
+                            <span class="status-pill" id="diag-wtp-pill">WAITING...</span>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:13px;">
+                            <div><span style="color:#64748b;">Current IP Address:</span><br><strong id="diag-wtp-ip" class="code-font" style="font-size:14px; color:#0369a1;">Detecting...</strong></div>
+                            <div><span style="color:#64748b;">WiFi Signal (RSSI):</span><br><strong id="diag-wtp-rssi">-- dBm</strong></div>
+                            <div><span style="color:#64748b;">Gateway:</span><br><strong id="diag-wtp-gw" class="code-font">--</strong></div>
+                            <div><span style="color:#64748b;">Subnet Mask:</span><br><strong id="diag-wtp-subnet" class="code-font">--</strong></div>
+                            <div><span style="color:#64748b;">DNS Server:</span><br><strong id="diag-wtp-dns" class="code-font">--</strong></div>
+                            <div><span style="color:#64748b;">IP Mode:</span><br><strong id="diag-wtp-mode">--</strong></div>
+                            <div><span style="color:#64748b;">Valve State:</span><br><strong id="diag-wtp-valve">--</strong></div>
+                            <div><span style="color:#64748b;">Uptime:</span><br><strong id="diag-wtp-uptime">--</strong></div>
+                            <div><span style="color:#64748b;">HiveMQ Cloud:</span><br><strong id="diag-wtp-hivemq">--</strong></div>
+                            <div><span style="color:#64748b;">ThingsBoard:</span><br><strong id="diag-wtp-tb">--</strong></div>
+                            <div style="grid-column:1 / -1;"><span style="color:#64748b;">Hardware Timestamp:</span><br><strong id="diag-wtp-dt" class="code-font" style="font-size:12px;">--</strong></div>
+                        </div>
+                    </div>
+
+                    <!-- Controller 2: Agitator & Flow Meter Controller -->
+                    <div class="card" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:20px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid #e2e8f0;">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <i class="fa-solid fa-wifi" style="font-size:22px; color:#10b981;"></i>
+                                <div>
+                                    <h3 style="font-size:16px; font-weight:700; margin:0; color:#0f172a;">Agitator Controller (ESP32)</h3>
+                                    <span style="font-size:12px; color:#64748b;">Tank 2 Mixer &amp; Transfer Flowmeter Node</span>
+                                </div>
+                            </div>
+                            <span class="status-pill" id="diag-agit-pill">WAITING...</span>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:13px;">
+                            <div><span style="color:#64748b;">Current IP Address:</span><br><strong id="diag-agit-ip" class="code-font" style="font-size:14px; color:#059669;">Detecting...</strong></div>
+                            <div><span style="color:#64748b;">WiFi Signal (RSSI):</span><br><strong id="diag-agit-rssi">-- dBm</strong></div>
+                            <div><span style="color:#64748b;">Gateway:</span><br><strong id="diag-agit-gw" class="code-font">--</strong></div>
+                            <div><span style="color:#64748b;">Subnet Mask:</span><br><strong id="diag-agit-subnet" class="code-font">--</strong></div>
+                            <div><span style="color:#64748b;">DNS Server:</span><br><strong id="diag-agit-dns" class="code-font">--</strong></div>
+                            <div><span style="color:#64748b;">IP Mode:</span><br><strong id="diag-agit-mode">--</strong></div>
+                            <div><span style="color:#64748b;">Flow Rate:</span><br><strong id="diag-agit-flow">-- LPM</strong></div>
+                            <div><span style="color:#64748b;">Total Volume:</span><br><strong id="diag-agit-liters">-- L</strong></div>
+                            <div><span style="color:#64748b;">HiveMQ Cloud:</span><br><strong id="diag-agit-hivemq">--</strong></div>
+                            <div><span style="color:#64748b;">ThingsBoard:</span><br><strong id="diag-agit-tb">--</strong></div>
+                            <div style="grid-column:1 / -1;"><span style="color:#64748b;">Hardware Timestamp:</span><br><strong id="diag-agit-dt" class="code-font" style="font-size:12px;">--</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: PHYSICAL ASSETS & REAL EQUIPMENT PHOTOGRAPHY -->
+            <div class="cfg-section-card">
+                <div class="cfg-section-header">
+                    <div>
+                        <div class="cfg-section-title"><i class="fa-solid fa-camera"></i> Plant Equipment &amp; Physical Asset Photos</div>
+                        <div class="cfg-section-sub">Upload real plant equipment photos connected directly to the persistent SQLite database</div>
+                    </div>
+                </div>
+
+                <!-- Hidden File Input Used for All Asset Photo Uploads -->
+                <input type="file" id="asset-global-file-input" accept="image/png, image/jpeg, image/jpg, image/webp" style="display:none;" onchange="onAssetFilePicked(event)">
+
+                <div class="asset-list">
+                    <!-- Tank 1 -->
+                    <div class="asset-card" id="card-asset-tank1">
+                        <div class="asset-thumb-col">
+                            <span class="asset-status-badge badge-default" id="badge-tank1">Default Photo</span>
+                            <img id="thumb-tank1" src="/static/images/tank1.jpg" alt="Tank 1" class="asset-thumb-img" onclick="zoomAsset('tank1', 'Tank 1 (Raw Water Tank)')">
+                        </div>
+                        <div class="asset-info-col">
+                            <span class="asset-tag-pill">STAGE 1 &bull; RAW WATER INTAKE</span>
+                            <h3 class="asset-name">Tank 1 (Raw Water Tank)</h3>
+                            <p class="asset-desc">Primary municipal influent intake buffer, coarse screening chamber, and raw water reservoir supplying Feed Pump 1.</p>
+                        </div>
+                        <div class="asset-upload-col" id="drop-tank1">
+                            <div style="font-size:12px; font-weight:700; color:#334155;">Upload Real Tank 1 Photo</div>
+                            <div class="upload-btn-row">
+                                <button type="button" class="btn-asset-pick" onclick="openAssetFilePicker('tank1')"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</button>
+                                <button type="button" class="btn-asset-reset" id="reset-tank1" onclick="resetAssetImage('tank1')" style="display:none;"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tank 2 -->
+                    <div class="asset-card" id="card-asset-tank2">
+                        <div class="asset-thumb-col">
+                            <span class="asset-status-badge badge-default" id="badge-tank2">Default Photo</span>
+                            <img id="thumb-tank2" src="/static/images/tank2.jpg" alt="Tank 2" class="asset-thumb-img" onclick="zoomAsset('tank2', 'Tank 2 (Coagulation Tank)')">
+                        </div>
+                        <div class="asset-info-col">
+                            <span class="asset-tag-pill">STAGE 2 &bull; COAGULATION</span>
+                            <h3 class="asset-name">Tank 2 (Coagulation Process Tank)</h3>
+                            <p class="asset-desc">Flash mixing and chemical flocculation tank where coagulant chemical dosing and mechanical agitator create micro-flocs.</p>
+                        </div>
+                        <div class="asset-upload-col" id="drop-tank2">
+                            <div style="font-size:12px; font-weight:700; color:#334155;">Upload Real Tank 2 Photo</div>
+                            <div class="upload-btn-row">
+                                <button type="button" class="btn-asset-pick" onclick="openAssetFilePicker('tank2')"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</button>
+                                <button type="button" class="btn-asset-reset" id="reset-tank2" onclick="resetAssetImage('tank2')" style="display:none;"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tank 3 -->
+                    <div class="asset-card" id="card-asset-tank3">
+                        <div class="asset-thumb-col">
+                            <span class="asset-status-badge badge-default" id="badge-tank3">Default Photo</span>
+                            <img id="thumb-tank3" src="/static/images/tank3.jpg" alt="Tank 3" class="asset-thumb-img" onclick="zoomAsset('tank3', 'Tank 3 (Filtered Water Tank)')">
+                        </div>
+                        <div class="asset-info-col">
+                            <span class="asset-tag-pill">STAGE 3 &bull; FILTRATION</span>
+                            <h3 class="asset-name">Tank 3 (Filtered Water Tank)</h3>
+                            <p class="asset-desc">Sand, media, and membrane clarification reservoir holding crystal-clear filtered water before distribution.</p>
+                        </div>
+                        <div class="asset-upload-col" id="drop-tank3">
+                            <div style="font-size:12px; font-weight:700; color:#334155;">Upload Real Tank 3 Photo</div>
+                            <div class="upload-btn-row">
+                                <button type="button" class="btn-asset-pick" onclick="openAssetFilePicker('tank3')"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</button>
+                                <button type="button" class="btn-asset-reset" id="reset-tank3" onclick="resetAssetImage('tank3')" style="display:none;"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tank 4 -->
+                    <div class="asset-card" id="card-asset-tank4">
+                        <div class="asset-thumb-col">
+                            <span class="asset-status-badge badge-default" id="badge-tank4">Default Photo</span>
+                            <img id="thumb-tank4" src="/static/images/tank4.jpg" alt="Tank 4" class="asset-thumb-img" onclick="zoomAsset('tank4', 'Tank 4 (Supply Water Tank)')">
+                        </div>
+                        <div class="asset-info-col">
+                            <span class="asset-tag-pill">STAGE 4 &bull; POTABLE DISTRIBUTION</span>
+                            <h3 class="asset-name">Tank 4 (Supply Water Tank)</h3>
+                            <p class="asset-desc">Treated potable finished water reservoir connected to high-pressure distribution pumps feeding the municipal supply grid.</p>
+                        </div>
+                        <div class="asset-upload-col" id="drop-tank4">
+                            <div style="font-size:12px; font-weight:700; color:#334155;">Upload Real Tank 4 Photo</div>
+                            <div class="upload-btn-row">
+                                <button type="button" class="btn-asset-pick" onclick="openAssetFilePicker('tank4')"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</button>
+                                <button type="button" class="btn-asset-reset" id="reset-tank4" onclick="resetAssetImage('tank4')" style="display:none;"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Motor 1 -->
+                    <div class="asset-card" id="card-asset-motor1">
+                        <div class="asset-thumb-col">
+                            <span class="asset-status-badge badge-default" id="badge-motor1">Default Photo</span>
+                            <img id="thumb-motor1" src="/static/images/motor1.jpg" alt="Motor 1" class="asset-thumb-img" onclick="zoomAsset('motor1', 'Motor 1 (Pump 1)')">
+                        </div>
+                        <div class="asset-info-col">
+                            <span class="asset-tag-pill">PUMP 1 &bull; RAW WATER INTAKE</span>
+                            <h3 class="asset-name">Motor 1 (Pump 1)</h3>
+                            <p class="asset-desc">Centrifugal raw water feed pump transferring influent from Tank 1 through inline vibration sensors into Coagulation Tank 2.</p>
+                        </div>
+                        <div class="asset-upload-col" id="drop-motor1">
+                            <div style="font-size:12px; font-weight:700; color:#334155;">Upload Real Motor 1 Photo</div>
+                            <div class="upload-btn-row">
+                                <button type="button" class="btn-asset-pick" onclick="openAssetFilePicker('motor1')"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</button>
+                                <button type="button" class="btn-asset-reset" id="reset-motor1" onclick="resetAssetImage('motor1')" style="display:none;"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Motor 2 -->
+                    <div class="asset-card" id="card-asset-motor2">
+                        <div class="asset-thumb-col">
+                            <span class="asset-status-badge badge-default" id="badge-motor2">Default Photo</span>
+                            <img id="thumb-motor2" src="/static/images/motor2.jpg" alt="Motor 2" class="asset-thumb-img" onclick="zoomAsset('motor2', 'Motor 2 (Pump 2)')">
+                        </div>
+                        <div class="asset-info-col">
+                            <span class="asset-tag-pill">PUMP 2 &bull; FILTERED WATER TRANSFER</span>
+                            <h3 class="asset-name">Motor 2 (Pump 2)</h3>
+                            <p class="asset-desc">Transfer pump pumping clarified water from Tank 3 through electromagnetic flow meter and pressure transmitter into Tank 4.</p>
+                        </div>
+                        <div class="asset-upload-col" id="drop-motor2">
+                            <div style="font-size:12px; font-weight:700; color:#334155;">Upload Real Motor 2 Photo</div>
+                            <div class="upload-btn-row">
+                                <button type="button" class="btn-asset-pick" onclick="openAssetFilePicker('motor2')"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</button>
+                                <button type="button" class="btn-asset-reset" id="reset-motor2" onclick="resetAssetImage('motor2')" style="display:none;"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Motor 3 -->
+                    <div class="asset-card" id="card-asset-motor3">
+                        <div class="asset-thumb-col">
+                            <span class="asset-status-badge badge-default" id="badge-motor3">Default Photo</span>
+                            <img id="thumb-motor3" src="/static/images/motor3.jpg" alt="Motor 3" class="asset-thumb-img" onclick="zoomAsset('motor3', 'Motor 3 (Dosing Pump)')">
+                        </div>
+                        <div class="asset-info-col">
+                            <span class="asset-tag-pill">PUMP 3 &bull; CHEMICAL DOSING</span>
+                            <h3 class="asset-name">Motor 3 (Pump 3)</h3>
+                            <p class="asset-desc">Chemical injection metering pump for precise coagulant dosage directly into Coagulation Tank 2.</p>
+                        </div>
+                        <div class="asset-upload-col" id="drop-motor3">
+                            <div style="font-size:12px; font-weight:700; color:#334155;">Upload Real Motor 3 Photo</div>
+                            <div class="upload-btn-row">
+                                <button type="button" class="btn-asset-pick" onclick="openAssetFilePicker('motor3')"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</button>
+                                <button type="button" class="btn-asset-reset" id="reset-motor3" onclick="resetAssetImage('motor3')" style="display:none;"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pressure Sensor -->
+                    <div class="asset-card" id="card-asset-sensor_pressure">
+                        <div class="asset-thumb-col">
+                            <span class="asset-status-badge badge-default" id="badge-sensor_pressure">Default Photo</span>
+                            <img id="thumb-sensor_pressure" src="/static/images/sensor_pressure.jpg" alt="Pressure Sensor" class="asset-thumb-img" onclick="zoomAsset('sensor_pressure', 'Pressure Sensor')">
+                        </div>
+                        <div class="asset-info-col">
+                            <span class="asset-tag-pill">PRESSURE TRANSMITTER</span>
+                            <h3 class="asset-name">In-Line Pressure Sensor</h3>
+                            <p class="asset-desc">Pipe-mounted digital pressure transmitter measuring hydrostatic transfer line pressure between Tank 3 and Tank 4.</p>
+                        </div>
+                        <div class="asset-upload-col" id="drop-sensor_pressure">
+                            <div style="font-size:12px; font-weight:700; color:#334155;">Upload Real Pressure Sensor Photo</div>
+                            <div class="upload-btn-row">
+                                <button type="button" class="btn-asset-pick" onclick="openAssetFilePicker('sensor_pressure')"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</button>
+                                <button type="button" class="btn-asset-reset" id="reset-sensor_pressure" onclick="resetAssetImage('sensor_pressure')" style="display:none;"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Vibration Sensor -->
+                    <div class="asset-card" id="card-asset-sensor_vibration">
+                        <div class="asset-thumb-col">
+                            <span class="asset-status-badge badge-default" id="badge-sensor_vibration">Default Photo</span>
+                            <img id="thumb-sensor_vibration" src="/static/images/sensor_vibration.jpg" alt="Vibration Sensor" class="asset-thumb-img" onclick="zoomAsset('sensor_vibration', 'Vibration Sensor')">
+                        </div>
+                        <div class="asset-info-col">
+                            <span class="asset-tag-pill">ACCELEROMETER</span>
+                            <h3 class="asset-name">Vibration Sensor</h3>
+                            <p class="asset-desc">Piezoelectric accelerometer mounted on the bearing housing of Pump 1 monitoring velocity, displacement, and frequency.</p>
+                        </div>
+                        <div class="asset-upload-col" id="drop-sensor_vibration">
+                            <div style="font-size:12px; font-weight:700; color:#334155;">Upload Real Vibration Sensor Photo</div>
+                            <div class="upload-btn-row">
+                                <button type="button" class="btn-asset-pick" onclick="openAssetFilePicker('sensor_vibration')"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</button>
+                                <button type="button" class="btn-asset-reset" id="reset-sensor_vibration" onclick="resetAssetImage('sensor_vibration')" style="display:none;"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Flow Meter -->
+                    <div class="asset-card" id="card-asset-sensor_flow">
+                        <div class="asset-thumb-col">
+                            <span class="asset-status-badge badge-default" id="badge-sensor_flow">Default Photo</span>
+                            <img id="thumb-sensor_flow" src="/static/images/sensor_flow.jpg" alt="Flow Meter" class="asset-thumb-img" onclick="zoomAsset('sensor_flow', 'Flow Meter')">
+                        </div>
+                        <div class="asset-info-col">
+                            <span class="asset-tag-pill">ELECTROMAGNETIC FLOW METER</span>
+                            <h3 class="asset-name">In-Line Flow Meter</h3>
+                            <p class="asset-desc">Electromagnetic flow meter measuring continuous volumetric transfer rate (LPM) and totalized water volume.</p>
+                        </div>
+                        <div class="asset-upload-col" id="drop-sensor_flow">
+                            <div style="font-size:12px; font-weight:700; color:#334155;">Upload Real Flow Meter Photo</div>
+                            <div class="upload-btn-row">
+                                <button type="button" class="btn-asset-pick" onclick="openAssetFilePicker('sensor_flow')"><i class="fa-solid fa-cloud-arrow-up"></i> Upload</button>
+                                <button type="button" class="btn-asset-reset" id="reset-sensor_flow" onclick="resetAssetImage('sensor_flow')" style="display:none;"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 4: SQLITE DATABASE VOLUME HEALTH -->
+            <div class="cfg-section-card">
+                <div class="cfg-section-header">
+                    <div>
+                        <div class="cfg-section-title"><i class="fa-solid fa-server"></i> SQLite Database Volume &amp; Failover Resilience</div>
+                        <div class="cfg-section-sub">Persistent storage status for plant history, actuation logs, and configuration</div>
+                    </div>
+                </div>
+
+                <div class="cfg-grid-three">
+                    <div class="cfg-form-group">
+                        <label class="cfg-label"><i class="fa-solid fa-hard-drive"></i> Database File Path</label>
+                        <input type="text" class="cfg-input code-font" id="db-path-val" value="/app/data/wtp_history.db" readonly>
+                        <span class="cfg-hint">Persistent Docker Volume /app/data</span>
+                    </div>
+
+                    <div class="cfg-form-group">
+                        <label class="cfg-label"><i class="fa-solid fa-weight-hanging"></i> Database Size &amp; Records</label>
+                        <input type="text" class="cfg-input" id="db-size-val" value="Loading stats..." readonly>
+                        <span class="cfg-hint">Includes motor events &amp; continuous telemetry</span>
+                    </div>
+
+                    <div class="cfg-form-group">
+                        <label class="cfg-label"><i class="fa-solid fa-shield-halved"></i> WAL Failover Journal Mode</label>
+                        <input type="text" class="cfg-input" id="db-wal-val" value="Active (PRAGMA journal_mode=WAL)" readonly>
+                        <span class="cfg-hint">Crash resilient, concurrent write safety</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Zoom Preview Lightbox Modal -->
+    <div class="modal-overlay" id="zoom-modal" onclick="closeZoomModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 id="modal-title">Equipment Photo Preview</h3>
+                <button type="button" class="btn-modal-close" onclick="closeZoomModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-img-container">
+                <img id="modal-img" src="" alt="Full Preview">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ALL_ASSETS = [
+            'tank1', 'tank2', 'tank3', 'tank4',
+            'motor1', 'motor2', 'motor3',
+            'sensor_pressure', 'sensor_vibration', 'sensor_flow'
+        ];
+
+        let activeTargetAsset = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadPlantConfiguration();
+            loadAllAssetImages();
+            initAssetDropZones();
+            loadDbHealthStats();
+            loadLiveHardwareDiagnostics();
+            setInterval(loadLiveHardwareDiagnostics, 2000);
+        });
+
+        async function loadLiveHardwareDiagnostics() {
+            try {
+                const res = await fetch('/api/telemetry');
+                if (!res.ok) return;
+                const data = await res.json();
+                const ctrl = data.controller;
+                const agit = data.agitator;
+
+                if (ctrl) {
+                    const ctrlIp = ctrl.ip_address || ctrl.ipAddress;
+                    const ctrlRssi = (ctrl.rssi !== undefined && ctrl.rssi !== null) ? ctrl.rssi : ctrl.wifiRSSI;
+                    const ctrlMode = ctrl.ip_mode || (ctrlIp ? "static" : "--");
+                    const ctrlUptime = (ctrl.uptime_seconds !== undefined && ctrl.uptime_seconds !== null) ? ctrl.uptime_seconds : ctrl.uptimeSeconds;
+                    
+                    const ipEl = document.getElementById('diag-wtp-ip');
+                    if (ipEl) ipEl.textContent = ctrlIp || "Searching...";
+                    const rssiEl = document.getElementById('diag-wtp-rssi');
+                    if (rssiEl) rssiEl.textContent = ctrlRssi !== null && ctrlRssi !== undefined ? `${ctrlRssi} dBm` : "-- dBm";
+                    const gwEl = document.getElementById('diag-wtp-gw');
+                    if (gwEl) gwEl.textContent = ctrl.gateway || "--";
+                    const subEl = document.getElementById('diag-wtp-subnet');
+                    if (subEl) subEl.textContent = ctrl.subnet || "--";
+                    const dnsEl = document.getElementById('diag-wtp-dns');
+                    if (dnsEl) dnsEl.textContent = ctrl.dns || "--";
+                    const modeEl = document.getElementById('diag-wtp-mode');
+                    if (modeEl) modeEl.textContent = ctrlMode.toUpperCase();
+                    const valveEl = document.getElementById('diag-wtp-valve');
+                    if (valveEl) valveEl.textContent = (ctrl.valve || "--").toUpperCase();
+                    const uptimeEl = document.getElementById('diag-wtp-uptime');
+                    if (uptimeEl) {
+                        const s = ctrlUptime || 0;
+                        const hrs = Math.floor(s / 3600);
+                        const mins = Math.floor((s % 3600) / 60);
+                        uptimeEl.textContent = hrs > 0 ? `${hrs}h ${mins}m (${s}s)` : `${mins}m (${s}s)`;
+                    }
+                    const hmqEl = document.getElementById('diag-wtp-hivemq');
+                    if (hmqEl) hmqEl.textContent = (ctrl.hivemq_connected || ctrl.hiveMQConnected) ? "CONNECTED (TLS)" : "DISCONNECTED";
+                    const tbEl = document.getElementById('diag-wtp-tb');
+                    if (tbEl) tbEl.textContent = (ctrl.thingsboard_connected || ctrl.thingsBoardConnected) ? "CONNECTED" : "OFFLINE";
+                    const dtEl = document.getElementById('diag-wtp-dt');
+                    if (dtEl) dtEl.textContent = ctrl.date_time || (ctrl.last_seen ? `Last seen: ${ctrl.last_seen}` : "--");
+
+                    const pill = document.getElementById('diag-wtp-pill');
+                    if (pill) {
+                        if (ctrlIp) {
+                            pill.className = "status-pill active";
+                            pill.textContent = "ONLINE";
+                        } else {
+                            pill.className = "status-pill";
+                            pill.textContent = "WAITING";
+                        }
+                    }
+                }
+
+                if (agit) {
+                    const agitIp = agit.ip_address || agit.ipAddress;
+                    const agitRssi = (agit.rssi !== undefined && agit.rssi !== null) ? agit.rssi : agit.wifiRSSI;
+                    const agitMode = agit.ip_mode || (agitIp ? "static" : "--");
+                    const agitUptime = (agit.uptime_seconds !== undefined && agit.uptime_seconds !== null) ? agit.uptime_seconds : agit.uptimeSeconds;
+                    
+                    const ipEl = document.getElementById('diag-agit-ip');
+                    if (ipEl) ipEl.textContent = agitIp || "Searching...";
+                    const rssiEl = document.getElementById('diag-agit-rssi');
+                    if (rssiEl) rssiEl.textContent = agitRssi !== null && agitRssi !== undefined ? `${agitRssi} dBm` : "-- dBm";
+                    const gwEl = document.getElementById('diag-agit-gw');
+                    if (gwEl) gwEl.textContent = agit.gateway || "--";
+                    const subEl = document.getElementById('diag-agit-subnet');
+                    if (subEl) subEl.textContent = agit.subnet || "--";
+                    const dnsEl = document.getElementById('diag-agit-dns');
+                    if (dnsEl) dnsEl.textContent = agit.dns || "--";
+                    const modeEl = document.getElementById('diag-agit-mode');
+                    if (modeEl) modeEl.textContent = agitMode.toUpperCase();
+                    const flowEl = document.getElementById('diag-agit-flow');
+                    if (flowEl) flowEl.textContent = `${Number(agit.flow_rate_lpm || 0).toFixed(1)} LPM`;
+                    const litEl = document.getElementById('diag-agit-liters');
+                    if (litEl) litEl.textContent = `${Number(agit.total_liters || 0).toFixed(2)} L`;
+                    const hmqEl = document.getElementById('diag-agit-hivemq');
+                    if (hmqEl) hmqEl.textContent = (agit.hivemq_connected || agit.hiveMQConnected) ? "CONNECTED (TLS)" : "DISCONNECTED";
+                    const tbEl = document.getElementById('diag-agit-tb');
+                    if (tbEl) tbEl.textContent = (agit.thingsboard_connected || agit.thingsBoardConnected) ? "CONNECTED" : "OFFLINE";
+                    const dtEl = document.getElementById('diag-agit-dt');
+                    if (dtEl) dtEl.textContent = agit.date_time || (agit.last_seen ? `Last seen: ${agit.last_seen}` : "--");
+
+                    const pill = document.getElementById('diag-agit-pill');
+                    if (pill) {
+                        if (agitIp) {
+                            pill.className = "status-pill active";
+                            pill.textContent = "ONLINE";
+                        } else {
+                            pill.className = "status-pill";
+                            pill.textContent = "WAITING";
+                        }
+                    }
+                }
+            } catch (e) {
+                console.warn("[DIAG TELEMETRY ERROR]", e);
+            }
+        }
+
+        // 1. Load Plant & MQTT Configurations from SQLite Database
+        async function loadPlantConfiguration() {
+            try {
+                const res = await fetch('/api/config');
+                if (!res.ok) return;
+                const cfg = await res.json();
+                
+                document.getElementById('cfg-plant-name').value = cfg.plant_name || '';
+                document.getElementById('cfg-plant-loc').value = cfg.plant_location || '';
+                document.getElementById('cfg-station-id').value = cfg.station_id || '';
+                document.getElementById('cfg-topic-sensors').value = cfg.topic_sensors || '';
+                document.getElementById('cfg-topic-wtp-status').value = cfg.topic_wtp_status || '';
+                document.getElementById('cfg-topic-agitator-status').value = cfg.topic_agitator_status || '';
+                document.getElementById('cfg-topic-wtp-action').value = cfg.topic_wtp_action || '';
+                document.getElementById('cfg-topic-agitator-action').value = cfg.topic_agitator_action || '';
+                document.getElementById('cfg-mqtt-broker').value = cfg.mqtt_broker || '';
+                document.getElementById('cfg-mqtt-port').value = cfg.mqtt_port || '8883';
+
+                if (cfg.plant_name) {
+                    document.getElementById('nav-brand-title').innerText = cfg.plant_name;
+                }
+                if (cfg.plant_location) {
+                    document.getElementById('nav-brand-sub').innerText = `Location: ${cfg.plant_location} • Multi-Site SCADA Station`;
+                }
+            } catch (e) {
+                console.error("Failed to load plant configuration", e);
+            }
+        }
+
+        // 2. Save Plant & MQTT Configurations to Database
+        async function savePlantConfiguration() {
+            const payload = {
+                plant_name: document.getElementById('cfg-plant-name').value.trim(),
+                plant_location: document.getElementById('cfg-plant-loc').value.trim(),
+                station_id: document.getElementById('cfg-station-id').value.trim(),
+                topic_sensors: document.getElementById('cfg-topic-sensors').value.trim(),
+                topic_wtp_status: document.getElementById('cfg-topic-wtp-status').value.trim(),
+                topic_agitator_status: document.getElementById('cfg-topic-agitator-status').value.trim(),
+                topic_wtp_action: document.getElementById('cfg-topic-wtp-action').value.trim(),
+                topic_agitator_action: document.getElementById('cfg-topic-agitator-action').value.trim(),
+                mqtt_broker: document.getElementById('cfg-mqtt-broker').value.trim(),
+                mqtt_port: document.getElementById('cfg-mqtt-port').value.trim()
+            };
+
+            showToast("Saving configuration to SQLite database...", "warning");
+
+            try {
+                const res = await fetch('/api/config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast(data.message || "Configuration saved & applied live to MQTT!", "success");
+                    if (payload.plant_name) {
+                        document.getElementById('nav-brand-title').innerText = payload.plant_name;
+                    }
+                } else {
+                    showToast("Error saving configuration", "error");
+                }
+            } catch (e) {
+                showToast("Network error saving configuration", "error");
+            }
+        }
+
+        // 3. Restore Default Topics
+        function restoreDefaultTopics() {
+            document.getElementById('cfg-topic-sensors').value = 'dts/wtp_uae/sensors';
+            document.getElementById('cfg-topic-wtp-status').value = 'dts/wtp-uae/wtp_controller/status';
+            document.getElementById('cfg-topic-agitator-status').value = 'dts/wtp-uae/agitator_1/status';
+            document.getElementById('cfg-topic-wtp-action').value = 'dts/wtp-uae/wtp_controller/action';
+            document.getElementById('cfg-topic-agitator-action').value = 'dts/wtp-uae/agitator_1/action';
+            showToast("Default topic names restored in form. Click Save to apply.", "warning");
+        }
+
+        // 4. Asset Images Management
+        async function loadAllAssetImages() {
+            try {
+                const res = await fetch('/api/asset_images');
+                if (res.ok) {
+                    const data = await res.json();
+                    ALL_ASSETS.forEach(id => {
+                        const info = data[id];
+                        if (info) updateAssetCardUI(id, info.url, info.is_custom);
+                    });
+                }
+            } catch (e) {
+                ALL_ASSETS.forEach(id => {
+                    const local = localStorage.getItem(`wtp_asset_img_${id}`);
+                    if (local) updateAssetCardUI(id, local, true);
+                });
+            }
+        }
+
+        function updateAssetCardUI(assetId, url, isCustom) {
+            const img = document.getElementById(`thumb-${assetId}`);
+            const badge = document.getElementById(`badge-${assetId}`);
+            const resetBtn = document.getElementById(`reset-${assetId}`);
+            if (img && url) img.src = url;
+            if (badge) {
+                if (isCustom) {
+                    badge.className = "asset-status-badge badge-custom";
+                    badge.innerHTML = '<i class="fa-solid fa-database"></i> Saved in DB';
+                } else {
+                    badge.className = "asset-status-badge badge-default";
+                    badge.innerText = "Default Photo";
+                }
+            }
+            if (resetBtn) resetBtn.style.display = isCustom ? "inline-flex" : "none";
+        }
+
+        function openAssetFilePicker(assetId) {
+            activeTargetAsset = assetId;
+            const input = document.getElementById('asset-global-file-input');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function onAssetFilePicked(event) {
+            const file = event.target.files && event.target.files[0];
+            if (file && activeTargetAsset) uploadAssetFile(activeTargetAsset, file);
+        }
+
+        function uploadAssetFile(assetId, file) {
+            if (!file.type.startsWith('image/')) {
+                showToast("Please select a valid image file (PNG, JPG, WEBP)", "error");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const base64Data = e.target.result;
+                updateAssetCardUI(assetId, base64Data, true);
+                try { localStorage.setItem(`wtp_asset_img_${assetId}`, base64Data); } catch (err) {}
+
+                showToast(`Saving photo for ${assetId} to database...`, "warning");
+
+                fetch('/api/upload_asset_image', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ asset_id: assetId, image_base64: base64Data })
+                })
+                .then(r => r.json())
+                .then(res => {
+                    if (res.success && res.imageUrl) {
+                        updateAssetCardUI(assetId, res.imageUrl, true);
+                        try { localStorage.setItem(`wtp_asset_img_${assetId}`, res.imageUrl); } catch (e) {}
+                        showToast(`Photo for ${assetId} saved to database!`, "success");
+                    }
+                })
+                .catch(err => {
+                    showToast("Photo saved locally in browser", "success");
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function resetAssetImage(assetId) {
+            try { localStorage.removeItem(`wtp_asset_img_${assetId}`); } catch (e) {}
+            try {
+                const res = await fetch('/api/reset_asset_image', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ asset_id: assetId })
+                });
+                const data = await res.json();
+                const defaultUrl = data.imageUrl || `/static/images/${assetId}.jpg`;
+                updateAssetCardUI(assetId, defaultUrl, false);
+                showToast(`Restored default photo for ${assetId}`, "success");
+            } catch (e) {
+                updateAssetCardUI(assetId, `/static/images/${assetId}.jpg`, false);
+                showToast(`Restored default photo for ${assetId}`, "success");
+            }
+        }
+
+        function initAssetDropZones() {
+            ALL_ASSETS.forEach(id => {
+                const dropZone = document.getElementById(`drop-${id}`);
+                if (!dropZone) return;
+                ['dragenter', 'dragover'].forEach(name => {
+                    dropZone.addEventListener(name, (e) => {
+                        e.preventDefault();
+                        dropZone.classList.add('drag-over');
+                    });
+                });
+                ['dragleave', 'drop'].forEach(name => {
+                    dropZone.addEventListener(name, (e) => {
+                        e.preventDefault();
+                        dropZone.classList.remove('drag-over');
+                    });
+                });
+                dropZone.addEventListener('drop', (e) => {
+                    const dt = e.dataTransfer;
+                    const file = dt && dt.files && dt.files[0];
+                    if (file && file.type.startsWith('image/')) uploadAssetFile(id, file);
+                    else showToast("Please drop an image file (PNG, JPG, WEBP)", "error");
+                });
+            });
+        }
+
+        async function loadDbHealthStats() {
+            try {
+                const res = await fetch('/api/db/status');
+                if (!res.ok) return;
+                const data = await res.json();
+                const pathEl = document.getElementById('db-path-val');
+                const sizeEl = document.getElementById('db-size-val');
+                if (pathEl && data.db_path) pathEl.value = data.db_path;
+                if (sizeEl) sizeEl.value = `${data.size_kb} KB (${data.total_motor_events} motor events, ${data.total_telemetry_rows} snapshots)`;
+            } catch (e) {}
+        }
+
+        function zoomAsset(assetId, title) {
+            const img = document.getElementById(`thumb-${assetId}`);
+            if (!img) return;
+            const modal = document.getElementById('zoom-modal');
+            const modalImg = document.getElementById('modal-img');
+            const modalTitle = document.getElementById('modal-title');
+            modalImg.src = img.src;
+            modalTitle.innerText = `${title} - Full Resolution`;
+            modal.classList.add('active');
+        }
+
+        function closeZoomModal() {
+            const modal = document.getElementById('zoom-modal');
+            if (modal) modal.classList.remove('active');
+        }
+
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toast-container");
+            if (!container) return;
+            const toast = document.createElement("div");
+            toast.className = `toast ${type}`;
+            let icon = "fa-circle-check";
+            if (type === "warning") icon = "fa-triangle-exclamation";
+            if (type === "error") icon = "fa-circle-xmark";
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transform = "translateX(50px)";
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>

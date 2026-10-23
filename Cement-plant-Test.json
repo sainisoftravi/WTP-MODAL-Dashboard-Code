@@ -1,0 +1,77 @@
+Sensor 1:
+
+  limestone               => "&sensor_1_limestone"                =>  $[{"key":"limestone","value":"&sensor_1_limestone"}]
+  clay                    => "&sensor_1_clay"                     =>  $[{"key":"clay","value":"&sensor_1_clay"}]
+  iron_ore                => "&sensor_1_iron_ore"                 =>  $[{"key":"iron_ore","value":"&sensor_1_iron_ore"}]
+  sand                    => "&sensor_1_sand"                     =>  $[{"key":"sand","value":"&sensor_1_sand"}]
+  raw_material            => "&sensor_1_raw_material"             =>  $[{"key":"raw_material","value":"&sensor_1_raw_material"}]
+
+Sensor 2:
+
+  kiln temperature        => "&sensor_2_kiln_temperature"         =>  $[{"key":"kiln temperature","value":"&sensor_2_kiln_temperature"}]
+  kiln humidity           => "&sensor_2_kiln_humidity"            =>  $[{"key":"kiln humidity","value":"&sensor_2_kiln_humidity"}]
+  kiln blower             => "&sensor_2_kiln_blower"              =>  $[{"key":"kiln blower","value":"&sensor_2_kiln_blower"}]
+  kiln heater             => "&sensor_2_kiln_heater"              =>  $[{"key":"kiln heater","value":"&sensor_2_kiln_heater"}]
+  pulley_temperature      => "&sensor_2_pulley_temperature"       =>  $[{"key":"pulley_temperature","value":"&sensor_2_pulley_temperature"}]
+  vibration_level         => "&sensor_2_vibration_level"          =>  $[{"key":"vibration_level","value":"&sensor_2_vibration_level"}]
+  motor                   => "&sensor_2_motor"                    =>  $[{"key":"motor","value":"&sensor_2_motor"}]
+  pulley1                 => "&sensor_2_pulley1"                  =>  $[{"key":"pulley1","value":"&sensor_2_pulley1"}]
+  pulley2                 => "&sensor_2_pulley2"                  =>  $[{"key":"pulley2","value":"&sensor_2_pulley2"}]
+  pulley3                 => "&sensor_2_pulley3"                  =>  $[{"key":"pulley3","value":"&sensor_2_pulley3"}]
+  rotor                   => "&sensor_2_rotor"                    =>  $[{"key":"rotor","value":"&sensor_2_rotor"}]
+  pulley_heater           => "&sensor_2_pulley_heater"            =>  $[{"key":"pulley_heater","value":"&sensor_2_pulley_heater"}]
+  pulley_blower           => "&sensor_2_pulley_blower"            =>  $[{"key":"pulley_blower","value":"&sensor_2_pulley_blower"}]
+  pulley_vibration_motor  => "&sensor_2_pulley_vibration_motor"   =>  $[{"key":"pulley_vibration_motor","value":"&sensor_2_pulley_vibration_motor"}]
+
+
+API for Sensor 1:
+
+Freeze display       =>   "http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=1&message=raw_material_control&status=1"
+Unfreeze display     =>   "http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=1&message=raw_material_control&status=0"
+
+
+API for Sensor 2:
+
+Kiln Blower ON       =>   "http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=2&message=blower&status=true"  
+Kiln Blower OFF      =>   "http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=2&message=blower&status=false"   
+
+
+Kiln Heater ON       =>   "http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=2&message=heater&status=true"  
+Kiln Heater OFF      =>   "http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=2&message=heater&status=false"   
+
+
+Pulley 1 ON          =>   "http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=2&message=pulley1&status=true"  
+Pulley 1 OFF         =>   "http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=2&message=pulley1&status=false"     
+
+
+Pulley 2 ON          =>   "http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=2&message=pulley2&status=true"  
+Pulley 2 OFF         =>   "http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=2&message=pulley2&status=false"     
+
+
+Pulley 3 ON          =>   "http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=2&message=pulley3&status=true"  
+Pulley 3 OFF         =>   "http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=2&message=pulley3&status=false"   
+
+
+Rotor ON             =>   "http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=2&message=rotor&status=true"  
+Rotor OFF            =>   "http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=2&message=rotor&status=false"   
+
+
+Pulley Heater ON     =>   "http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=2&message=pulley_heater&status=true"  
+Pulley Heater OFF    =>   "http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=2&message=pulley_heater&status=false"   
+
+
+Pulley Blower ON     =>   "http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=2&message=pulley_blower&status=true"  
+Pulley Blower OFF    =>   "http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=2&message=pulley_blower&status=false"   
+
+
+Vibration Motor ON   =>   "http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=2&message=pulley_vibration_motor&status=true"  
+Vibration Motor OFF  =>   "http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=2&message=pulley_vibration_motor&status=false"   
+
+
+Emergency – ALL OFF   =>  "http://allcad-chennai.selfip.com:3030/api/mqtt/publish?topic=2&message=all_off&status=false"  
+
+
+
+in text event simply give these values  $[{"key":"limestone","value":"&sensor_1_limestone"}] 
+
+and for api of on and off use the api method  

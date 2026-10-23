@@ -1,0 +1,79 @@
+WTP UAE
+																					This Value Will use into the ROI
+  timestamp               => "&WTP_UAE_Modal_timestamp"               =>  $[{"key":"timestamp","value":"&WTP_UAE_Modal_timestamp"}]
+  ph1                     => "&WTP_UAE_Modal_ph1"                     =>  $[{"key":"ph1","value":"&WTP_UAE_Modal_ph1"}]
+  ph1_temp                => "&WTP_UAE_Modal_ph1_temp"                =>  $[{"key":"ph1_temp","value":"&WTP_UAE_Modal_ph1_temp"}]
+  ph2                     => "&WTP_UAE_Modal_ph2"                     =>  $[{"key":"ph2","value":"&WTP_UAE_Modal_ph2"}]
+  ph2_temp                => "&WTP_UAE_Modal_ph2_temp"                =>  $[{"key":"ph2_temp","value":"&WTP_UAE_Modal_ph2_temp"}]
+  vib_temp                => "&WTP_UAE_Modal_vib_temp"                =>  $[{"key":"vib_temp","value":"&WTP_UAE_Modal_vib_temp"}]
+  velocity                => "&WTP_UAE_Modal_velocity"                =>  $[{"key":"velocity","value":"&WTP_UAE_Modal_velocity"}]
+  displacement            => "&WTP_UAE_Modal_displacement"            =>  $[{"key":"displacement","value":"&WTP_UAE_Modal_displacement"}]
+  acceleration            => "&WTP_UAE_Modal_acceleration"            =>  $[{"key":"acceleration","value":"&WTP_UAE_Modal_acceleration"}]
+  frequency               => "&WTP_UAE_Modal_frequency"               =>  $[{"key":"frequency","value":"&WTP_UAE_Modal_frequency"}]
+  tank1                   => "&WTP_UAE_Modal_tank1"                   =>  $[{"key":"tank1","value":"&WTP_UAE_Modal_tank1"}]
+  tank2                   => "&WTP_UAE_Modal_tank2"                   =>  $[{"key":"tank2","value":"&WTP_UAE_Modal_tank2"}]
+  tank3                   => "&WTP_UAE_Modal_tank3"                   =>  $[{"key":"tank3","value":"&WTP_UAE_Modal_tank3"}]
+  tank4                   => "&WTP_UAE_Modal_tank4"                   =>  $[{"key":"tank4","value":"&WTP_UAE_Modal_tank4"}]
+
+
+
+
+ tank1_water_filled_mm                   => "&WTP_UAE_Modal_tank1_water_filled_mm"                   =>  $[{"key":"tank1_Water_Fill","value":"&WTP_UAE_Modal_tank1_water_filled_mm"}]
+ tank2_water_filled_mm                   => "&WTP_UAE_Modal_tank2_water_filled_mm"                   =>  $[{"key":"tank2_Water_Fill","value":"&WTP_UAE_Modal_tank2_water_filled_mm"}]
+ tank3_water_filled_mm                   => "&WTP_UAE_Modal_tank3_water_filled_mm"                   =>  $[{"key":"tank3_Water_Fill","value":"&WTP_UAE_Modal_tank3_water_filled_mm"}]
+ tank4_water_filled_mm                   => "&WTP_UAE_Modal_tank4_water_filled_mm"                   =>  $[{"key":"tank4_Water_Fill","value":"&WTP_UAE_Modal_tank4_water_filled_mm"}]
+
+
+
+  tank1_available_distance_mm                   => "&WTP_UAE_Modal_tank1_available_distance_mm"                   =>  $[{"key":"tank1_available_distance_mm","value":"&WTP_UAE_Modal_tank1_available_distance_mm"}]
+ tank2_available_distance_mm                   => "&WTP_UAE_Modal_tank2_available_distance_mm"                   =>  $[{"key":"tank2_available_distance_mm","value":"&WTP_UAE_Modal_tank2_available_distance_mm"}]
+ tank3_available_distance_mm                   => "&WTP_UAE_Modal_tank3_available_distance_mm"                   =>  $[{"key":"tank3_available_distance_mm","value":"&WTP_UAE_Modal_tank3_available_distance_mm"}]
+ tank4_available_distance_mm                   => "&WTP_UAE_Modal_tank4_available_distance_mm"                   =>  $[{"key":"tank4_available_distance_mm","value":"&WTP_UAE_Modal_tank4_available_distance_mm"}]
+
+
+
+ tank1_capacity_mm                   => "&WTP_UAE_Modal_tank1_capacity_mm"                   =>  $[{"key":"tank1_capacity_mm","value":"&WTP_UAE_Modal_tank1_capacity_mm"}]
+ tank2_capacity_mm                   => "&WTP_UAE_Modal_tank2_capacity_mm"                   =>  $[{"key":"tank2_capacity_mm","value":"&WTP_UAE_Modal_tank2_capacity_mm"}]
+ tank3_capacity_mm                   => "&WTP_UAE_Modal_tank3_capacity_mm"                   =>  $[{"key":"tank3_capacity_mm","value":"&WTP_UAE_Modal_tank3_capacity_mm"}]
+ tank4_capacity_mm                   => "&WTP_UAE_Modal_tank4_capacity_mm"                   =>  $[{"key":"tank4_capacity_mm","value":"&WTP_UAE_Modal_tank4_capacity_mm"}]
+
+
+
+  turbidity_tank1			"&WTP_UAE_Modal_turbidity_tank1"		  =>	$[{"key":"turbidity_tank1","value":"&WTP_UAE_Modal_turbidity_tank1"}]
+
+  turbidity_tank2			"&WTP_UAE_Modal_turbidity_tank2"		  =>	$[{"key":"turbidity_tank2","value":"&WTP_UAE_Modal_turbidity_tank2"}]
+
+ pressure_mpa                 => "&WTP_UAE_Modal_pressure_mpa"                  =>  $[{"key":"pressure_mpa","value":"&WTP_UAE_Modal_pressure_mpa"}]
+ pressure_bar                  => "&WTP_UAE_Modal_pressure_bar"                   =>  $[{"key":"pressure_bar","value":"&WTP_UAE_Modal_pressure_bar"}]
+
+
+agitator_1 (UAE)
+
+  motor                   => "&uae_agitator_1_motor"                  =>  $[{"key":"motor","value":"&uae_agitator_1_motor"}]
+  flow_rate_lpm           => "&uae_agitator_1_flow_rate_lpm"          =>  $[{"key":"flow_rate_lpm","value":"&uae_agitator_1_flow_rate_lpm"}]
+  total_liters            => "&uae_agitator_1_total_liters"           =>  $[{"key":"total_liters","value":"&uae_agitator_1_total_liters"}]
+
+Wtp Controller (UAE)
+  device                  => "&uae_wtp_controller_device"             =>  $[{"key":"device","value":"&uae_wtp_controller_device"}]
+  motor1                  => "&uae_wtp_controller_motor1"             =>  $[{"key":"motor1","value":"&uae_wtp_controller_motor1"}]
+  motor2                  => "&uae_wtp_controller_motor2"             =>  $[{"key":"motor2","value":"&uae_wtp_controller_motor2"}]
+  valve                   => "&uae_wtp_controller_valve"              =>  $[{"key":"valve","value":"&uae_wtp_controller_valve"}]
+
+
+
+WTP UAE - Action URLs
+
+agitator_1 Motor ON   =>    http://10.10.12.50:3030/api/mqtt/publish?topic=dts/wtp-uae/agitator_1/action&message=motor&status=true
+agitator_1 Motor OFF  =>    http://10.10.12.50:3030/api/mqtt/publish?topic=dts/wtp-uae/agitator_1/action&message=motor&status=false
+
+wtp_controller Motor1_DC_Motor ON   =>    http://10.10.12.50:3030/api/mqtt/publish?topic=dts/wtp-uae/wtp_controller/action&message=motor1&status=true
+wtp_controller Motor1_DC_Motor OFF  =>    http://10.10.12.50:3030/api/mqtt/publish?topic=dts/wtp-uae/wtp_controller/action&message=motor1&status=false
+
+wtp_controller Motor2_DC_Motor ON   =>    http://10.10.12.50:3030/api/mqtt/publish?topic=dts/wtp-uae/wtp_controller/action&message=motor2&status=true
+wtp_controller Motor2_DC_Motor OFF  =>    http://10.10.12.50:3030/api/mqtt/publish?topic=dts/wtp-uae/wtp_controller/action&message=motor2&status=false
+
+wtp_controller Motor3_Dosing ON   =>    http://10.10.12.50:3030/api/mqtt/publish?topic=dts/wtp-uae/wtp_controller/action&message=motor3&status=true
+wtp_controller Motor3_Dosing OFF  =>    http://10.10.12.50:3030/api/mqtt/publish?topic=dts/wtp-uae/wtp_controller/action&message=motor3&status=false
+
+wtp_controller valve ON   =>    http://10.10.12.50:3030/api/mqtt/publish?topic=dts/wtp-uae/wtp_controller/action&message=valve&status=open
+wtp_controller valve OFF  =>    http://10.10.12.50:3030/api/mqtt/publish?topic=dts/wtp-uae/wtp_controller/action&message=valve&status=close

@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Equipment & Asset Photo Management - Water Treatment Plant</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css?v=28">
+    <style>
+        .asset-mgr-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-radius: 16px;
+            padding: 24px 28px;
+            color: #ffffff;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .asset-mgr-title h2 {
+            font-size: 22px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+        .asset-mgr-title p {
+            color: #94a3b8;
+            font-size: 13.5px;
+        }
+        .asset-mgr-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .btn-mgr-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            padding: 9px 18px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.2s ease;
+        }
+        .btn-mgr-back:hover {
+            background: #0284c7;
+            border-color: #0284c7;
+            transform: translateY(-1px);
+        }
+
+        .filter-nav-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .btn-filter-category {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #475569;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+        .btn-filter-category:hover {
+            border-color: #0284c7;
+            color: #0284c7;
+        }
+        .btn-filter-category.active {
+            background: #0284c7;
+            color: #ffffff;
+            border-color: #0284c7;
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);
+        }
+
+        .asset-category-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 28px 0 16px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .asset-category-title i {
+            color: #0284c7;
+        }
+
+        .asset-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .asset-card {
+            background: #ffffff;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 8px -2px rgba(0, 0, 0, 0.04);
+            padding: 18px 20px;
+            display: grid;
+            grid-template-columns: 240px 1fr 340px;
+            gap: 24px;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+        .asset-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.08);
+        }
+
+        /* 1. Left Thumbnail Viewport */
+        .asset-thumb-col {
+            position: relative;
+            width: 100%;
+            height: 155px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #0f172a;
+            border: 1px solid #e2e8f0;
+        }
+        .asset-thumb-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        .asset-thumb-img:hover {
+            transform: scale(1.05);
+        }
+        .asset-status-badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+            z-index: 2;
+        }
+        .badge-default {
+            background: rgba(15, 23, 42, 0.85);
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .badge-custom {
+            background: #059669;
+            color: #ffffff;
+            border: 1px solid #34d399;
+        }
+        .btn-thumb-zoom {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            background: rgba(15, 23, 42, 0.75);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            transition: all 0.2s ease;
+            z-index: 2;
+        }
+        .btn-thumb-zoom:hover {
+            background: #0284c7;
+            transform: scale(1.1);
+        }
+
+        /* 2. Middle Info */
+        .asset-info-col {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .asset-tag-pill {
+            align-self: flex-start;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+            letter-spacing: 0.3px;
+        }
+        .asset-name {
+            font-size: 17px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0;
+        }
+        .asset-desc {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.45;
+            margin: 0;
+        }
+        .asset-specs {
+            display: flex;
+            gap: 16px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+            font-size: 11.5px;
+            color: #334155;
+        }
+        .asset-spec-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: #f8fafc;
+            padding: 3px 8px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+        .asset-spec-item i {
+            color: #0284c7;
+        }
+
+        /* 3. Right Upload Section */
+        .asset-upload-col {
+            background: #f8fafc;
+            border: 1.5px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-align: center;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .asset-upload-col.drag-over {
+            border-color: #0284c7;
+            background: #f0f9ff;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+        }
+        .upload-icon {
+            font-size: 24px;
+            color: #0284c7;
+        }
+        .upload-prompt {
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+        }
+        .upload-prompt strong {
+            color: #0284c7;
+        }
+        .upload-btn-row {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+        .btn-asset-pick {
+            flex: 1;
+            background: #0284c7;
+            color: #ffffff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+        .btn-asset-pick:hover {
+            background: #0369a1;
+            transform: translateY(-1px);
+        }
+        .btn-asset-reset {
+            background: #ffffff;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+        .btn-asset-reset:hover {
+            background: #fee2e2;
+            border-color: #f87171;
+        }
+        .upload-note {
+            font-size: 10.5px;
+            color: #94a3b8;
+        }
+
+        /* Lightbox modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-box {
+            background: #ffffff;
+            border-radius: 16px;
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+        }
+        .modal-header {
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .modal-header h3 {
+            font-size: 17px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .btn-modal-close {
+            background: #f1f5f9;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #64748b;
+        }
+        .btn-modal-close:hover {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+        .modal-img-container {
+            width: 100%;
+            max-height: 560px;
+            background: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-img-container img {
+            max-width: 100%;
+            max-height: 560px;
+            object-fit: contain;
+        }
+
+        @media (max-width: 1024px) {
+            .asset-card {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            .asset-thumb-col {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Floating Toast Notification Banner -->
+        <div id="toast-container" class="toast-container"></div>
+
+        <!-- Top Navigation Header -->
+        <header class="navbar">
+            <div class="brand">
+                <div class="logo-icon"><i class="fa-solid fa-water"></i></div>
+                <div>
+                    <h1>Water Treatment Plant Control and Monitoring System</h1>
+                    <p class="subtitle">Physical Equipment Photography & Asset Configuration Portal</p>
+                </div>
+            </div>
+
+            <!-- Page Navigation Tabs -->
+            <nav class="page-nav">
+                <a href="/" class="nav-tab"><i class="fa-solid fa-gauge-high"></i> SCADA Overview</a>
+                <a href="/monitoring" class="nav-tab"><i class="fa-solid fa-diagram-project"></i> Process Control & Monitoring</a>
+                <a href="/asset_manager" class="nav-tab active"><i class="fa-solid fa-camera"></i> Asset Photos</a>
+            </nav>
+            
+            <div class="system-health">
+                <div class="health-badge">
+                    <span class="pulse-dot"></span>
+                    <i class="fa-solid fa-camera"></i>
+                    <span>Asset Manager: <strong>Online</strong></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="dashboard-grid full-width">
+            <!-- Manager Header Banner -->
+            <div class="asset-mgr-header">
+                <div class="asset-mgr-title">
+                    <h2><i class="fa-solid fa-sliders"></i> Plant Equipment & Asset Photo Management</h2>
+                    <p>Upload, update, and manage high-resolution real physical installation photos for tanks, pumps, and field instrumentation sensors. All changes synchronize live with SCADA monitoring.</p>
+                </div>
+                <div class="asset-mgr-actions">
+                    <a href="/monitoring" class="btn-mgr-back"><i class="fa-solid fa-arrow-left"></i> Return to Live SCADA</a>
+                </div>
+            </div>
+
+            <!-- Category Filter Tabs -->
+            <div class="filter-nav-bar">
+                <button type="button" class="btn-filter-category active" onclick="filterCategory('all', this)"><i class="fa-solid fa-layer-group"></i> All Plant Assets (10)</button>
+                <button type="button" class="btn-filter-category" onclick="filterCategory('tanks', this)"><i class="fa-solid fa-water"></i> Process Tanks (4)</button>
+                <button type="button" class="btn-filter-category" onclick="filterCategory('motors', this)"><i class="fa-solid fa-gears"></i> Pumps & Motors (3)</button>
+                <button type="button" class="btn-filter-category" onclick="filterCategory('sensors', this)"><i class="fa-solid fa-gauge"></i> Field Instrumentation (3)</button>
+            </div>
+
+            <!-- Hidden File Input Used for All Uploads -->
+            <input type="file" id="asset-global-file-input" accept="image/png, image/jpeg, image/jpg, image/webp" style="display:none;" onchange="onAssetFilePicked(event)">
+
+            <!-- 1. PROCESS TANKS SECTION -->
+            <div class="asset-group-section" id="group-tanks">
+                <div class="asset-category-title"><i class="fa-solid fa-cubes-stacked"></i> Process Reservoirs & Treatment Tanks</div>
+                <div class="asset-list">
+                    <!-- Tank 1 -->
+                    <div class="asset-card" id="card-asset-tank1">
+                        <div class="asset-thumb-col">
+                            <span class="asset-status-badge badge-default" id="badge-tank1">Default Photo</span>
+                            <img id="thumb-tank1" src="/static/images/tank1.jpg" alt="Tank 1 Photo" class="asset-thumb-img" onclick="zoomAsset('tank1', 'Tank 1 (Raw Water Tank)')">
+                            <button class="btn-thumb-zoom" onclick="zoomAsset('tank1', 'Tank 1 (Raw Water Tank)')" title="Zoom Preview"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                        </div>
+                        <div class="asset-info-col">
+                            <span class="asset-tag-pill">STAGE 1 &bull; RAW WATER INTAKE</span>
+                            <h3 class="asset-name">Tank 1 (Raw Water Tank)</h3>
+                            <p class="asset-desc">Primary municipal influent intake buffer, coarse screening chamber, and raw water reservoir supplying Feed Pump 1.</p>
+                            <div class="asset-specs">
+                                <span class="asset-spec-item"><i class="fa-solid fa-ruler-vertical"></i> Total Capacity: 87 mm</span>
+                                <span class="asset-spec-item"><i class="fa-solid fa-flask"></i> Sensors: pH (8.31), Turbidity (169.3 NTU)</span>
+                                <span class="asset-spec-item"><i class="fa-solid fa-location-dot"></i> Intake Manifold</span>
+                            </div>
+                        </div>
+                        <div class="asset-upload-col" id="drop-tank1">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <div class="upload-prompt">Upload real photo of <strong>Tank 1</strong><br><small style="color:#64748b;">Drop file here or browse</small></div>
+                            <div class="upload-btn-row">
+                                <button type="button" class="btn-asset-pick" onclick="openAssetFilePicker('tank1')"><i class="fa-solid fa-folder-open"></i> Upload Real Photo</button>
+                                <button type="button" class="btn-asset-reset" id="reset-tank1" onclick="resetAssetImage('tank1')" style="display:none;"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                            <span class="upload-note">PNG, JPG, WEBP up to 10MB</span>
+                        </div>
+                    </div>
+
+                    <!-- Tank 2 -->
+                    <div class="asset-card" id="card-asset-tank2">
+                        <div class="asset-thumb-col">
+                            <span class="asset-status-badge badge-default" id="badge-tank2">Default Photo</span>
+                            <img id="thumb-tank2" src="/static/images/tank2.jpg" alt="Tank 2 Photo" class="asset-thumb-img" onclick="zoomAsset('tank2', 'Tank 2 (Coagulation Tank)')">
+                            <button class="btn-thumb-zoom" onclick="zoomAsset('tank2', 'Tank 2 (Coagulation Tank)')" title="Zoom Preview"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                        </div>
+                        <div class="asset-info-col">
+                            <span class="asset-tag-pill">STAGE 2 &bull; COAGULATION & FLOCCULATION</span>
+                            <h3 class="asset-name">Tank 2 (Coagulation Process Tank)</h3>
+                            <p class="asset-desc">High-speed flash mixing and flocculation tank where coagulant chemical dosing and mechanical agitator create micro-flocs.</p>
+                            <div class="asset-specs">
+                                <span class="asset-spec-item"><i class="fa-solid fa-ruler-vertical"></i> Total Capacity: 77 mm</span>
+                                <span class="asset-spec-item"><i class="fa-solid fa-gear"></i> Equipped: Motor 3 Dosing & Agitator</span>
+                                <span class="asset-spec-item"><i class="fa-solid fa-location-dot"></i> Chemical Mixing Bay</span>
+                            </div>
+                        </div>
+                        <div class="asset-upload-col" id="drop-tank2">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <div class="upload-prompt">Upload real photo of <strong>Tank 2</strong><br><small style="color:#64748b;">Drop file here or browse</small></div>
+                            <div class="upload-btn-row">
+                                <button type="button" class="btn-asset-pick" onclick="openAssetFilePicker('tank2')"><i class="fa-solid fa-folder-open"></i> Upload Real Photo</button>
+                                <button type="button" class="btn-asset-reset" id="reset-tank2" onclick="resetAssetImage('tank2')" style="display:none;"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                            <span class="upload-note">PNG, JPG, WEBP up to 10MB</span>
+                        </div>
+                    </div>
+
+                    <!-- Tank 3 -->
+                    <div class="asset-card" id="card-asset-tank3">
+                        <div class="asset-thumb-col">
+                            <span class="asset-status-badge badge-default" id="badge-tank3">Default Photo</span>
+                            <img id="thumb-tank3" src="/static/images/tank3.jpg" alt="Tank 3 Photo" class="asset-thumb-img" onclick="zoomAsset('tank3', 'Tank 3 (Filtered Water Tank)')">
+                            <button class="btn-thumb-zoom" onclick="zoomAsset('tank3', 'Tank 3 (Filtered Water Tank)')" title="Zoom Preview"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                        </div>
+                        <div class="asset-info-col">
+                            <span class="asset-tag-pill">STAGE 3 &bull; FILTRATION & CLARIFICATION</span>
+                            <h3 class="asset-name">Tank 3 (Filtered Water Tank)</h3>
+                            <p class="asset-desc">Sand, gravel, and ultra-filtration membrane effluent reservoir holding crystal-clear filtered water before potable distribution.</p>
+                            <div class="asset-specs">
+                                <span class="asset-spec-item"><i class="fa-solid fa-ruler-vertical"></i> Total Capacity: 75 mm</span>
+                                <span class="asset-spec-item"><i class="fa-solid fa-gauge-high"></i> In-Line Flow Meter & Pressure Transducer</span>
+                                <span class="asset-spec-item"><i class="fa-solid fa-location-dot"></i> Media Filter Gallery</span>
+                            </div>
+                        </div>
+                        <div class="asset-upload-col" id="drop-tank3">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <div class="upload-prompt">Upload real photo of <strong>Tank 3</strong><br><small style="color:#64748b;">Drop file here or browse</small></div>
+                            <div class="upload-btn-row">
+                                <button type="button" class="btn-asset-pick" onclick="openAssetFilePicker('tank3')"><i class="fa-solid fa-folder-open"></i> Upload Real Photo</button>
+                                <button type="button" class="btn-asset-reset" id="reset-tank3" onclick="resetAssetImage('tank3')" style="display:none;"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                            <span class="upload-note">PNG, JPG, WEBP up to 10MB</span>
+                        </div>
+                    </div>
+
+                    <!-- Tank 4 -->
+                    <div class="asset-card" id="card-asset-tank4">
+                        <div class="asset-thumb-col">
+                            <span class="asset-status-badge badge-default" id="badge-tank4">Default Photo</span>
+                            <img id="thumb-tank4" src="/static/images/tank4.jpg" alt="Tank 4 Photo" class="asset-thumb-img" onclick="zoomAsset('tank4', 'Tank 4 (Supply Water Tank)')">
+                            <button class="btn-thumb-zoom" onclick="zoomAsset('tank4', 'Tank 4 (Supply Water Tank)')" title="Zoom Preview"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                        </div>
+                        <div class="asset-info-col">
+                            <span class="asset-tag-pill">STAGE 4 &bull; POTABLE DISTRIBUTION</span>
+                            <h3 class="asset-name">Tank 4 (Supply Water Tank)</h3>
+                            <p class="asset-desc">Treated potable finished water reservoir connected to high-pressure distribution pumps feeding the municipal supply grid.</p>
+                            <div class="asset-specs">
+                                <span class="asset-spec-item"><i class="fa-solid fa-ruler-vertical"></i> Total Capacity: 73 mm</span>
+                                <span class="asset-spec-item"><i class="fa-solid fa-faucet-drip"></i> Finished Water Buffer</span>
+                                <span class="asset-spec-item"><i class="fa-solid fa-location-dot"></i> Distribution Pump Station</span>
+                            </div>
+                        </div>
+                        <div class="asset-upload-col" id="drop-tank4">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <div class="upload-prompt">Upload real photo of <strong>Tank 4</strong><br><small style="color:#64748b;">Drop file here or browse</small></div>
+                            <div class="upload-btn-row">
+                                <button type="button" class="btn-asset-pick" onclick="openAssetFilePicker('tank4')"><i class="fa-solid fa-folder-open"></i> Upload Real Photo</button>
+                                <button type="button" class="btn-asset-reset" id="reset-tank4" onclick="resetAssetImage('tank4')" style="display:none;"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                            <span class="upload-note">PNG, JPG, WEBP up to 10MB</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. ACTUATOR MOTORS & PUMPS SECTION -->
+            <div class="asset-group-section" id="group-motors">
+                <div class="asset-category-title"><i class="fa-solid fa-gears"></i> Pumps, Motors & Actuator Equipment</div>
+                <div class="asset-list">
+                    <!-- Motor 1 -->
+                    <div class="asset-card" id="card-asset-motor1">
+                        <div class="asset-thumb-col">
+                            <span class="asset-status-badge badge-default" id="badge-motor1">Default Photo</span>
+                            <img id="thumb-motor1" src="/static/images/motor1.jpg" alt="Motor 1 Pump Photo" class="asset-thumb-img" onclick="zoomAsset('motor1', 'Motor 1 (Pump 1)')">
+                            <button class="btn-thumb-zoom" onclick="zoomAsset('motor1', 'Motor 1 (Pump 1)')" title="Zoom Preview"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                        </div>
+                        <div class="asset-info-col">
+                            <span class="asset-tag-pill">PUMP 1 &bull; RAW WATER INFEED</span>
+                            <h3 class="asset-name">Motor 1 (Pump 1)</h3>
+                            <p class="asset-desc">Centrifugal raw water feed pump transferring influent from Tank 1 through inline vibration sensors into Coagulation Tank 2.</p>
+                            <div class="asset-specs">
+                                <span class="asset-spec-item"><i class="fa-solid fa-bolt"></i> HiveMQ Topic: dts/wtp-uae/wtp_controller/action</span>
+                                <span class="asset-spec-item"><i class="fa-solid fa-wave-square"></i> Vibration Monitored</span>
+                                <span class="asset-spec-item"><i class="fa-solid fa-location-dot"></i> Intake Pump Pad #1</span>
+                            </div>
+                        </div>
+                        <div class="asset-upload-col" id="drop-motor1">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <div class="upload-prompt">Upload real photo of <strong>Motor 1 (Pump 1)</strong><br><small style="color:#64748b;">Drop file here or browse</small></div>
+                            <div class="upload-btn-row">
+                                <button type="button" class="btn-asset-pick" onclick="openAssetFilePicker('motor1')"><i class="fa-solid fa-folder-open"></i> Upload Real Photo</button>
+                                <button type="button" class="btn-asset-reset" id="reset-motor1" onclick="resetAssetImage('motor1')" style="display:none;"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                            <span class="upload-note">PNG, JPG, WEBP up to 10MB</span>
+                        </div>
+                    </div>
+
+                    <!-- Motor 2 -->
+                    <div class="asset-card" id="card-asset-motor2">
+                        <div class="asset-thumb-col">
+                            <span class="asset-status-badge badge-default" id="badge-motor2">Default Photo</span>
+                            <img id="thumb-motor2" src="/static/images/motor2.jpg" alt="Motor 2 Pump Photo" class="asset-thumb-img" onclick="zoomAsset('motor2', 'Motor 2 (Pump 2)')">
+                            <button class="btn-thumb-zoom" onclick="zoomAsset('motor2', 'Motor 2 (Pump 2)')" title="Zoom Preview"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                        </div>
+                        <div class="asset-info-col">
+                            <span class="asset-tag-pill">PUMP 2 &bull; FILTERED WATER TRANSFER</span>
+                            <h3 class="asset-name">Motor 2 (Pump 2)</h3>
+                            <p class="asset-desc">Transfer pump pumping clarified water from Tank 3 through electromagnetic flow meter and pressure transmitter into Tank 4.</p>
+                            <div class="asset-specs">
+                                <span class="asset-spec-item"><i class="fa-solid fa-bolt"></i> HiveMQ: motor2 true/false</span>
+                                <span class="asset-spec-item"><i class="fa-solid fa-gauge"></i> In-Line Flow & Pressure</span>
+                                <span class="asset-spec-item"><i class="fa-solid fa-location-dot"></i> Transfer Skid #2</span>
+                            </div>
+                        </div>
+                        <div class="asset-upload-col" id="drop-motor2">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <div class="upload-prompt">Upload real photo of <strong>Motor 2 (Pump 2)</strong><br><small style="color:#64748b;">Drop file here or browse</small></div>
+                            <div class="upload-btn-row">
+                                <button type="button" class="btn-asset-pick" onclick="openAssetFilePicker('motor2')"><i class="fa-solid fa-folder-open"></i> Upload Real Photo</button>
+                                <button type="button" class="btn-asset-reset" id="reset-motor2" onclick="resetAssetImage('motor2')" style="display:none;"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                            <span class="upload-note">PNG, JPG, WEBP up to 10MB</span>
+                        </div>
+                    </div>
+
+                    <!-- Motor 3 -->
+                    <div class="asset-card" id="card-asset-motor3">
+                        <div class="asset-thumb-col">
+                            <span class="asset-status-badge badge-default" id="badge-motor3">Default Photo</span>
+                            <img id="thumb-motor3" src="/static/images/motor3.jpg" alt="Motor 3 Dosing Pump Photo" class="asset-thumb-img" onclick="zoomAsset('motor3', 'Motor 3 (Dosing Pump)')">
+                            <button class="btn-thumb-zoom" onclick="zoomAsset('motor3', 'Motor 3 (Dosing Pump)')" title="Zoom Preview"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                        </div>
+                        <div class="asset-info-col">
+                            <span class="asset-tag-pill">PUMP 3 &bull; CHEMICAL COAGULANT DOSING</span>
+                            <h3 class="asset-name">Motor 3 (Pump 3)</h3>
+                            <p class="asset-desc">Chemical injection metering pump for precise alum/polymer coagulant dosage directly into Coagulation Tank 2.</p>
+                            <div class="asset-specs">
+                                <span class="asset-spec-item"><i class="fa-solid fa-vial"></i> Auxiliary Dosing Stage</span>
+                                <span class="asset-spec-item"><i class="fa-solid fa-bolt"></i> HiveMQ: motor3 true/false</span>
+                                <span class="asset-spec-item"><i class="fa-solid fa-location-dot"></i> Chemical Feed Skid</span>
+                            </div>
+                        </div>
+                        <div class="asset-upload-col" id="drop-motor3">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <div class="upload-prompt">Upload real photo of <strong>Motor 3 (Dosing Pump)</strong><br><small style="color:#64748b;">Drop file here or browse</small></div>
+                            <div class="upload-btn-row">
+                                <button type="button" class="btn-asset-pick" onclick="openAssetFilePicker('motor3')"><i class="fa-solid fa-folder-open"></i> Upload Real Photo</button>
+                                <button type="button" class="btn-asset-reset" id="reset-motor3" onclick="resetAssetImage('motor3')" style="display:none;"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                            <span class="upload-note">PNG, JPG, WEBP up to 10MB</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. IN-LINE SENSORS & INSTRUMENTATION SECTION -->
+            <div class="asset-group-section" id="group-sensors">
+                <div class="asset-category-title"><i class="fa-solid fa-gauge-high"></i> Field Sensors & Telemetry Instrumentation</div>
+                <div class="asset-list">
+                    <!-- Pressure Sensor -->
+                    <div class="asset-card" id="card-asset-sensor_pressure">
+                        <div class="asset-thumb-col">
+                            <span class="asset-status-badge badge-default" id="badge-sensor_pressure">Default Photo</span>
+                            <img id="thumb-sensor_pressure" src="/static/images/sensor_pressure.jpg" alt="Pressure Sensor Photo" class="asset-thumb-img" onclick="zoomAsset('sensor_pressure', 'In-Line Pressure Sensor')">
+                            <button class="btn-thumb-zoom" onclick="zoomAsset('sensor_pressure', 'In-Line Pressure Sensor')" title="Zoom Preview"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                        </div>
+                        <div class="asset-info-col">
+                            <span class="asset-tag-pill">PRESSURE TRANSMITTER &bull; 0.0 - 6.0 BAR</span>
+                            <h3 class="asset-name">Pressure Sensor</h3>
+                            <p class="asset-desc">Pipe-mounted digital pressure transmitter with dual bar/psi readout measuring hydrostatic transfer manifold pressure between Tank 3 and Tank 4.</p>
+                            <div class="asset-specs">
+                                <span class="asset-spec-item"><i class="fa-solid fa-microchip"></i> Telemetry: pressure_bar (0.01 bar)</span>
+                                <span class="asset-spec-item"><i class="fa-solid fa-shield-halved"></i> 4-20mA Industrial Loop</span>
+                                <span class="asset-spec-item"><i class="fa-solid fa-location-dot"></i> Transfer Line Manifold</span>
+                            </div>
+                        </div>
+                        <div class="asset-upload-col" id="drop-sensor_pressure">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <div class="upload-prompt">Upload real photo of <strong>Pressure Sensor</strong><br><small style="color:#64748b;">Drop file here or browse</small></div>
+                            <div class="upload-btn-row">
+                                <button type="button" class="btn-asset-pick" onclick="openAssetFilePicker('sensor_pressure')"><i class="fa-solid fa-folder-open"></i> Upload Real Photo</button>
+                                <button type="button" class="btn-asset-reset" id="reset-sensor_pressure" onclick="resetAssetImage('sensor_pressure')" style="display:none;"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                            <span class="upload-note">PNG, JPG, WEBP up to 10MB</span>
+                        </div>
+                    </div>
+
+                    <!-- Vibration Sensor -->
+                    <div class="asset-card" id="card-asset-sensor_vibration">
+                        <div class="asset-thumb-col">
+                            <span class="asset-status-badge badge-default" id="badge-sensor_vibration">Default Photo</span>
+                            <img id="thumb-sensor_vibration" src="/static/images/sensor_vibration.jpg" alt="Vibration Sensor Photo" class="asset-thumb-img" onclick="zoomAsset('sensor_vibration', 'Motor 1 Vibration Sensor')">
+                            <button class="btn-thumb-zoom" onclick="zoomAsset('sensor_vibration', 'Motor 1 Vibration Sensor')" title="Zoom Preview"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                        </div>
+                        <div class="asset-info-col">
+                            <span class="asset-tag-pill">VIBRATION MONITOR &bull; ACCELEROMETER</span>
+                            <h3 class="asset-name">Vibration Sensor</h3>
+                            <p class="asset-desc">Piezoelectric accelerometer mounted directly onto the bearing housing of Raw Water Pump 1, streaming velocity (mm/s), displacement (µm), and frequency (Hz).</p>
+                            <div class="asset-specs">
+                                <span class="asset-spec-item"><i class="fa-solid fa-wave-square"></i> Velocity &amp; Acceleration FFT</span>
+                                <span class="asset-spec-item"><i class="fa-solid fa-microchip"></i> Modbus RS485 Transducer</span>
+                                <span class="asset-spec-item"><i class="fa-solid fa-location-dot"></i> Motor 1 Bearing Housing</span>
+                            </div>
+                        </div>
+                        <div class="asset-upload-col" id="drop-sensor_vibration">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <div class="upload-prompt">Upload real photo of <strong>Vibration Sensor</strong><br><small style="color:#64748b;">Drop file here or browse</small></div>
+                            <div class="upload-btn-row">
+                                <button type="button" class="btn-asset-pick" onclick="openAssetFilePicker('sensor_vibration')"><i class="fa-solid fa-folder-open"></i> Upload Real Photo</button>
+                                <button type="button" class="btn-asset-reset" id="reset-sensor_vibration" onclick="resetAssetImage('sensor_vibration')" style="display:none;"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                            <span class="upload-note">PNG, JPG, WEBP up to 10MB</span>
+                        </div>
+                    </div>
+
+                    <!-- Flow Meter -->
+                    <div class="asset-card" id="card-asset-sensor_flow">
+                        <div class="asset-thumb-col">
+                            <span class="asset-status-badge badge-default" id="badge-sensor_flow">Default Photo</span>
+                            <img id="thumb-sensor_flow" src="/static/images/sensor_flow.jpg" alt="Flow Meter Photo" class="asset-thumb-img" onclick="zoomAsset('sensor_flow', 'In-Line Flow Meter')">
+                            <button class="btn-thumb-zoom" onclick="zoomAsset('sensor_flow', 'In-Line Flow Meter')" title="Zoom Preview"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                        </div>
+                        <div class="asset-info-col">
+                            <span class="asset-tag-pill">FLOW TRANSMITTER &bull; ELECTROMAGNETIC (LPM)</span>
+                            <h3 class="asset-name">Flow Meter</h3>
+                            <p class="asset-desc">Electromagnetic in-line flow meter measuring continuous volumetric transfer flow rate (LPM) and accumulated transfer volume between Tank 3 and Tank 4.</p>
+                            <div class="asset-specs">
+                                <span class="asset-spec-item"><i class="fa-solid fa-gauge-high"></i> Telemetry: 0.0 - 50.0 LPM</span>
+                                <span class="asset-spec-item"><i class="fa-solid fa-faucet"></i> Flanged Pipeline Installation</span>
+                                <span class="asset-spec-item"><i class="fa-solid fa-location-dot"></i> Stage 3 Transfer Line</span>
+                            </div>
+                        </div>
+                        <div class="asset-upload-col" id="drop-sensor_flow">
+                            <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                            <div class="upload-prompt">Upload real photo of <strong>Flow Meter</strong><br><small style="color:#64748b;">Drop file here or browse</small></div>
+                            <div class="upload-btn-row">
+                                <button type="button" class="btn-asset-pick" onclick="openAssetFilePicker('sensor_flow')"><i class="fa-solid fa-folder-open"></i> Upload Real Photo</button>
+                                <button type="button" class="btn-asset-reset" id="reset-sensor_flow" onclick="resetAssetImage('sensor_flow')" style="display:none;"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+                            </div>
+                            <span class="upload-note">PNG, JPG, WEBP up to 10MB</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Zoom Preview Lightbox Modal -->
+    <div class="modal-overlay" id="zoom-modal" onclick="closeZoomModal()">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 id="modal-title">Asset Photo Preview</h3>
+                <button type="button" class="btn-modal-close" onclick="closeZoomModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-img-container">
+                <img id="modal-img" src="" alt="Full Resolution Preview">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ALL_ASSETS = [
+            'tank1', 'tank2', 'tank3', 'tank4',
+            'motor1', 'motor2', 'motor3',
+            'sensor_pressure', 'sensor_vibration', 'sensor_flow'
+        ];
+
+        let activeTargetAsset = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadAllAssetImages();
+            initAssetDropZones();
+        });
+
+        // 1. Fetch current status of all asset images
+        async function loadAllAssetImages() {
+            try {
+                const res = await fetch('/api/asset_images');
+                if (res.ok) {
+                    const data = await res.json();
+                    ALL_ASSETS.forEach(id => {
+                        const info = data[id];
+                        if (info) {
+                            updateAssetCardUI(id, info.url, info.is_custom);
+                        }
+                    });
+                }
+            } catch (e) {
+                // Check localStorage
+                ALL_ASSETS.forEach(id => {
+                    const local = localStorage.getItem(`wtp_asset_img_${id}`);
+                    if (local) {
+                        updateAssetCardUI(id, local, true);
+                    }
+                });
+            }
+        }
+
+        function updateAssetCardUI(assetId, url, isCustom) {
+            const img = document.getElementById(`thumb-${assetId}`);
+            const badge = document.getElementById(`badge-${assetId}`);
+            const resetBtn = document.getElementById(`reset-${assetId}`);
+
+            if (img && url) {
+                img.src = url;
+            }
+            if (badge) {
+                if (isCustom) {
+                    badge.className = "asset-status-badge badge-custom";
+                    badge.innerHTML = '<i class="fa-solid fa-check"></i> Custom Photo';
+                } else {
+                    badge.className = "asset-status-badge badge-default";
+                    badge.innerText = "Default Photo";
+                }
+            }
+            if (resetBtn) {
+                resetBtn.style.display = isCustom ? "inline-flex" : "none";
+            }
+        }
+
+        // 2. File Picker Trigger
+        function openAssetFilePicker(assetId) {
+            activeTargetAsset = assetId;
+            const input = document.getElementById('asset-global-file-input');
+            if (input) {
+                input.value = '';
+                input.click();
+            }
+        }
+
+        function onAssetFilePicked(event) {
+            const file = event.target.files && event.target.files[0];
+            if (file && activeTargetAsset) {
+                uploadAssetFile(activeTargetAsset, file);
+            }
+        }
+
+        // 3. Process and Upload File
+        function uploadAssetFile(assetId, file) {
+            if (!file.type.startsWith('image/')) {
+                showToast("Please select a valid image file (PNG, JPG, WEBP)", "error");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const base64Data = e.target.result;
+                
+                // Immediate local preview
+                updateAssetCardUI(assetId, base64Data, true);
+                try {
+                    localStorage.setItem(`wtp_asset_img_${assetId}`, base64Data);
+                } catch (err) {}
+
+                showToast(`Uploading photo for ${assetId}...`, "success");
+
+                // Post to API
+                fetch('/api/upload_asset_image', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        asset_id: assetId,
+                        image_base64: base64Data
+                    })
+                })
+                .then(r => r.json())
+                .then(res => {
+                    if (res.success && res.imageUrl) {
+                        updateAssetCardUI(assetId, res.imageUrl, true);
+                        try {
+                            localStorage.setItem(`wtp_asset_img_${assetId}`, res.imageUrl);
+                        } catch (e) {}
+                        showToast(`Real photo saved for ${assetId}! Updated on dashboard.`, "success");
+                    }
+                })
+                .catch(err => {
+                    showToast("Photo saved locally in browser", "success");
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 4. Reset to Factory Default
+        async function resetAssetImage(assetId) {
+            try {
+                localStorage.removeItem(`wtp_asset_img_${assetId}`);
+            } catch (e) {}
+
+            try {
+                const res = await fetch('/api/reset_asset_image', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ asset_id: assetId })
+                });
+                const data = await res.json();
+                const defaultUrl = data.imageUrl || `/static/images/${assetId}.jpg`;
+                updateAssetCardUI(assetId, defaultUrl, false);
+                showToast(`Restored default photo for ${assetId}`, "success");
+            } catch (e) {
+                updateAssetCardUI(assetId, `/static/images/${assetId}.jpg`, false);
+                showToast(`Restored default photo for ${assetId}`, "success");
+            }
+        }
+
+        // 5. Drag & Drop for all cards
+        function initAssetDropZones() {
+            ALL_ASSETS.forEach(id => {
+                const dropZone = document.getElementById(`drop-${id}`);
+                if (!dropZone) return;
+
+                ['dragenter', 'dragover'].forEach(name => {
+                    dropZone.addEventListener(name, (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        dropZone.classList.add('drag-over');
+                    });
+                });
+
+                ['dragleave', 'drop'].forEach(name => {
+                    dropZone.addEventListener(name, (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        dropZone.classList.remove('drag-over');
+                    });
+                });
+
+                dropZone.addEventListener('drop', (e) => {
+                    const dt = e.dataTransfer;
+                    const file = dt && dt.files && dt.files[0];
+                    if (file && file.type.startsWith('image/')) {
+                        uploadAssetFile(id, file);
+                    } else {
+                        showToast("Please drop an image file (PNG, JPG, WEBP)", "error");
+                    }
+                });
+            });
+        }
+
+        // 6. Category Filtering
+        function filterCategory(cat, btn) {
+            document.querySelectorAll('.btn-filter-category').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            const gTanks = document.getElementById('group-tanks');
+            const gMotors = document.getElementById('group-motors');
+            const gSensors = document.getElementById('group-sensors');
+
+            if (cat === 'all') {
+                gTanks.style.display = 'block';
+                gMotors.style.display = 'block';
+                gSensors.style.display = 'block';
+            } else if (cat === 'tanks') {
+                gTanks.style.display = 'block';
+                gMotors.style.display = 'none';
+                gSensors.style.display = 'none';
+            } else if (cat === 'motors') {
+                gTanks.style.display = 'none';
+                gMotors.style.display = 'block';
+                gSensors.style.display = 'none';
+            } else if (cat === 'sensors') {
+                gTanks.style.display = 'none';
+                gMotors.style.display = 'none';
+                gSensors.style.display = 'block';
+            }
+        }
+
+        // 7. Lightbox Zoom
+        function zoomAsset(assetId, title) {
+            const img = document.getElementById(`thumb-${assetId}`);
+            if (!img) return;
+            const modal = document.getElementById('zoom-modal');
+            const modalImg = document.getElementById('modal-img');
+            const modalTitle = document.getElementById('modal-title');
+
+            modalImg.src = img.src;
+            modalTitle.innerText = `${title} - Full Resolution Photo`;
+            modal.classList.add('active');
+        }
+
+        function closeZoomModal() {
+            const modal = document.getElementById('zoom-modal');
+            if (modal) modal.classList.remove('active');
+        }
+
+        // 8. Toast Notification
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toast-container");
+            if (!container) return;
+            const toast = document.createElement("div");
+            toast.className = `toast ${type}`;
+            let icon = "fa-circle-check";
+            if (type === "warning") icon = "fa-triangle-exclamation";
+            if (type === "error") icon = "fa-circle-xmark";
+
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transform = "translateX(50px)";
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>

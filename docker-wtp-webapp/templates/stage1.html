@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Stage 1: Raw Water Tank & Intake - WTP SCADA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css?v=20261023_v300">
+    <!-- Chart.js for Historical Telemetry Analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Floating Toast Notification Banner -->
+        <div id="toast-container" class="toast-container"></div>
+
+        <!-- Top Navigation & System Health Header -->
+        <header class="navbar">
+            <div class="brand">
+                <div class="logo-icon"><i class="fa-solid fa-water"></i></div>
+                <div>
+                    <h1>Water Treatment Plant Control and Monitoring System</h1>
+                    <p class="subtitle">Stage 1: Raw Water Intake, Influent Screening & Motor 1 Transfer</p>
+                </div>
+            </div>
+
+            <!-- Page Navigation Tabs -->
+            <nav class="page-nav">
+                <a href="/" class="nav-tab"><i class="fa-solid fa-gauge-high"></i> Overview</a>
+                <a href="/stage1" class="nav-tab active"><i class="fa-solid fa-faucet-drip"></i> Stage 1: Raw</a>
+                <a href="/stage2" class="nav-tab"><i class="fa-solid fa-arrows-spin"></i> Stage 2: Coagulation</a>
+                <a href="/sedimentation" class="nav-tab"><i class="fa-solid fa-faucet-drip"></i> Sedimentation</a>
+                <a href="/stage3" class="nav-tab"><i class="fa-solid fa-filter"></i> Stage 3: Filter</a>
+                <a href="/stage4" class="nav-tab"><i class="fa-solid fa-faucet"></i> Stage 4: Supply</a>
+                <a href="/config" class="nav-tab"><i class="fa-solid fa-sliders"></i> Config</a>
+            </nav>
+            
+            <div class="system-health">
+                <!-- HiveMQ Cloud Status -->
+                <div class="health-badge" id="badge-hivemq">
+                    <span class="pulse-dot"></span>
+                    <i class="fa-solid fa-cloud"></i>
+                    <span>HiveMQ: <strong id="val-hivemq">Connecting...</strong></span>
+                </div>
+
+                <!-- Controller Hardware WiFi & Dynamic IP -->
+                <div class="health-badge" id="badge-controller" title="WTP Multi-Motor Actuator Controller">
+                    <span class="pulse-dot"></span>
+                    <i class="fa-solid fa-microchip"></i>
+                    <span>WTP Ctrl: <strong id="val-ctrl-ip">Detecting...</strong> (<span id="val-ctrl-rssi">-- dBm</span>)</span>
+                </div>
+
+                <!-- Agitator Hardware WiFi & Dynamic IP -->
+                <div class="health-badge" id="badge-agitator" title="Agitator & Flow Pipeline Controller">
+                    <span class="pulse-dot"></span>
+                    <i class="fa-solid fa-wifi"></i>
+                    <span>Agitator: <strong id="val-agit-ip">Detecting...</strong> (<span id="val-agit-rssi">-- dBm</span>)</span>
+                </div>
+
+                <!-- Valve Status -->
+                <div class="health-badge" id="badge-valve">
+                    <i class="fa-solid fa-faucet-drip"></i>
+                    <span>Valve: <strong id="val-valve">idle</strong></span>
+                </div>
+
+                <!-- Controller Uptime -->
+                <div class="health-badge" id="badge-uptime">
+                    <i class="fa-solid fa-stopwatch"></i>
+                    <span>Uptime: <strong id="val-uptime">--</strong></span>
+                </div>
+
+                <!-- SQLite Persistent DB Status -->
+                <div class="health-badge db-badge" id="badge-db" title="Persistent SQLite Database Volume (/app/data/wtp_history.db)">
+                    <i class="fa-solid fa-database highlight-blue"></i>
+                    <span>DB: <strong id="val-db-status">SQLite (WAL)</strong></span>
+                </div>
+
+                <!-- Live Clock -->
+                <div class="health-badge clock-badge">
+                    <i class="fa-regular fa-clock"></i>
+                    <span id="live-clock">--:--:--</span>
+                </div>
+
+                <!-- Master Emergency Stop Button -->
+                <button type="button" id="btn-emergency-all" class="btn-emergency" title="Emergency Stop All Actuators">
+                    <i class="fa-solid fa-hand"></i>
+                    <span>EMERGENCY ALL OFF</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="dashboard-grid">
+            <!-- 1. WATER TREATMENT PROCESS PIPELINE STAGES (MATCHING USER FLOWCHART) -->
+            <section class="section-container full-width">
+                <div class="section-title">
+                    <h2><i class="fa-solid fa-diagram-project"></i> Water Treatment Plant Process Flow</h2>
+                    <span class="badge-mode"><i class="fa-solid fa-hand-pointer"></i> Click any Stage to Switch Dedicated Page</span>
+                </div>
+
+                <div class="process-flow-wrapper card">
+                    <div class="process-flow-track">
+                        <!-- Stage 1 (Active) -->
+                        <a href="/stage1" class="process-stage-node active" id="node-tank1">
+                            <div class="stage-badge-num">STAGE 1 &bull; CURRENT</div>
+                            <div class="stage-icon-circle"><i class="fa-solid fa-faucet-drip"></i></div>
+                            <div class="stage-text-block">
+                                <span class="stage-name">Raw Water Tank</span>
+                                <small class="stage-desc">Intake &amp; Coarse Screening</small>
+                            </div>
+                            <div class="stage-mini-pill" id="pill-summary-tank1">--% &bull; -- pH</div>
+                        </a>
+
+                        <div class="flow-arrow-connector">
+                            <div class="flow-line"></div>
+                            <i class="fa-solid fa-chevron-right flow-arrow-icon"></i>
+                        </div>
+
+                        <!-- Stage 2 -->
+                        <a href="/stage2" class="process-stage-node" id="node-tank2">
+                            <div class="stage-badge-num">STAGE 2</div>
+                            <div class="stage-icon-circle"><i class="fa-solid fa-arrows-spin"></i></div>
+                            <div class="stage-text-block">
+                                <span class="stage-name">Coagulation Process Tank</span>
+                                <small class="stage-desc">Chemical Dosing &amp; Flocculation</small>
+                            </div>
+                            <div class="stage-mini-pill" id="pill-summary-tank2">--% &bull; Standby</div>
+                        </a>
+
+                        <div class="flow-arrow-connector">
+                            <div class="flow-line"></div>
+                            <i class="fa-solid fa-chevron-right flow-arrow-icon"></i>
+                        </div>
+
+                        <!-- Sedimentation Process Tank -->
+                        <a href="/sedimentation" class="process-stage-node" id="node-sedimentation">
+                            <div class="stage-badge-num">SEDIMENTATION</div>
+                            <div class="stage-icon-circle"><i class="fa-solid fa-faucet-drip"></i></div>
+                            <div class="stage-text-block">
+                                <span class="stage-name">Sedimentation Process Tank</span>
+                                <small class="stage-desc">Floc Settling &amp; Sludge Valve</small>
+                            </div>
+                            <div class="stage-mini-pill" id="pill-summary-sedimentation">Sludge: CLOSED</div>
+                        </a>
+
+                        <div class="flow-arrow-connector">
+                            <div class="flow-line"></div>
+                            <i class="fa-solid fa-chevron-right flow-arrow-icon"></i>
+                        </div>
+
+                        <!-- Stage 3 -->
+                        <a href="/stage3" class="process-stage-node" id="node-tank3">
+                            <div class="stage-badge-num">STAGE 3</div>
+                            <div class="stage-icon-circle"><i class="fa-solid fa-filter"></i></div>
+                            <div class="stage-text-block">
+                                <span class="stage-name">Filtered Water Tank</span>
+                                <small class="stage-desc">Sand &amp; Membrane Buffer</small>
+                            </div>
+                            <div class="stage-mini-pill" id="pill-summary-tank3">--% &bull; -- pH</div>
+                        </a>
+
+                        <div class="flow-arrow-connector">
+                            <div class="flow-line"></div>
+                            <i class="fa-solid fa-chevron-right flow-arrow-icon"></i>
+                        </div>
+
+                        <!-- Stage 4 -->
+                        <a href="/stage4" class="process-stage-node" id="node-tank4">
+                            <div class="stage-badge-num">STAGE 4</div>
+                            <div class="stage-icon-circle"><i class="fa-solid fa-faucet"></i></div>
+                            <div class="stage-text-block">
+                                <span class="stage-name">Supply Water Tank</span>
+                                <small class="stage-desc">Municipal Potable Reservoir</small>
+                            </div>
+                            <div class="stage-mini-pill" id="pill-summary-tank4">--% &bull; Potable Supply</div>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. SPLIT VIEW: LIVE TANK TELEMETRY (LEFT) & ORIGINAL REAL IMAGE OF TANK (RIGHT) -->
+            <section class="section-container full-width">
+                <div class="stage-inspection-grid">
+                    <!-- LEFT SIDE: ACTIVE TANK LIVE CARD -->
+                    <div class="inspection-tank-col">
+                        <!-- Tank 1 Card -->
+                        <div class="card tank-system-card stage-card-item active" id="view-card-tank1">
+                            <div class="tank-card-header">
+                                <div>
+                                    <h3>Tank 1 (Raw Water Tank)</h3>
+                                    <p class="tank-subtitle">Influent Screening &amp; Raw Water Storage</p>
+                                </div>
+                                <span class="tank-stage-pill stage-raw">Stage 1</span>
+                            </div>
+
+                            <div class="tank-level-section">
+                                <div class="tank-container">
+                                    <div class="liquid" id="liquid-tank1" style="height: 37%">
+                                        <div class="wave"></div>
+                                    </div>
+                                    <div class="tank-pct-text" id="pct-tank1">37%</div>
+                                </div>
+                                <div class="tank-details">
+                                    <div class="detail-item">
+                                        <span class="label"><i class="fa-solid fa-water"></i> Filled Water:</span>
+                                        <span class="val highlight-blue" id="water-tank1">32.4 mm</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="label"><i class="fa-solid fa-ruler-vertical"></i> Total Capacity of Tank:</span>
+                                        <span class="val">87 mm</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tank-sensor-box">
+                                <div class="sensor-box-header">
+                                    <i class="fa-solid fa-flask-vial"></i> Tank 1 Sensor Data
+                                </div>
+                                <div class="tank-sensor-items">
+                                    <div class="tank-sensor-item">
+                                        <div class="sensor-mini-icon ph"><i class="fa-solid fa-vial"></i></div>
+                                        <div class="sensor-mini-data">
+                                            <span class="sensor-name">Raw pH</span>
+                                            <div class="sensor-val" id="val-ph1">8.31</div>
+                                            <span class="sensor-extra" id="val-ph1-temp">Temp: 24.8 &deg;C</span>
+                                        </div>
+                                    </div>
+                                    <div class="tank-sensor-item">
+                                        <div class="sensor-mini-icon turb"><i class="fa-solid fa-droplet"></i></div>
+                                        <div class="sensor-mini-data">
+                                            <span class="sensor-name">Raw Turbidity</span>
+                                            <div class="sensor-val highlight-amber" id="val-turb1">169.3 NTU</div>
+                                            <span class="sensor-extra" id="val-turb1-sub">Temp: 22.2&deg;C | ADC: 5019</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT SIDE: ORIGINAL REAL IMAGE OF TANK -->
+                    <div class="inspection-image-col">
+                        <div class="card real-tank-card">
+                            <div class="real-tank-header">
+                                <div>
+                                    <h3 id="real-tank-heading"><i class="fa-solid fa-camera"></i> Tank 1 (Raw Water Tank) - Physical Installation</h3>
+                                    <p class="card-subtitle" id="real-tank-sub">Intake Coarse Screening &amp; Raw Municipal Sourcing</p>
+                                </div>
+                                <div class="real-tank-actions">
+                                    <span class="badge-live-feed"><span class="pulse-dot"></span> LIVE INSPECTION FEED</span>
+                                </div>
+                            </div>
+
+                            <div class="real-image-viewport">
+                                <img id="real-tank-img" src="/static/images/tank1.jpg" alt="Tank 1 Physical Installation" class="real-image-element">
+                                <div class="viewport-overlay-tags">
+                                    <span class="overlay-stage-tag" id="real-tag-stage">STAGE 1 &bull; RAW WATER INTAKE</span>
+                                    <span class="overlay-sensor-tag" id="real-tag-level">LEVEL: 37% (32.4 mm)</span>
+                                </div>
+                            </div>
+
+                            <div class="real-tank-metadata">
+                                <div class="meta-spec-box">
+                                    <span class="meta-label"><i class="fa-solid fa-tag"></i> Process Role:</span>
+                                    <strong class="meta-val" id="meta-role">Raw Water Reservoir &amp; Influent Screening Buffer</strong>
+                                </div>
+                                <div class="meta-spec-box">
+                                    <span class="meta-label"><i class="fa-solid fa-microchip"></i> Active Instrumentation:</span>
+                                    <strong class="meta-val" id="meta-instrument">Ultrasonic Level Transducer (87 mm), Raw pH Probe, Turbidity Sensor (169.3 NTU)</strong>
+                                </div>
+                                <div class="meta-spec-box">
+                                    <span class="meta-label"><i class="fa-solid fa-arrow-right-arrow-left"></i> Hydraulics / Actuation:</span>
+                                    <strong class="meta-val" id="meta-actuation">Main Sourcing Valve &rarr; Motor 1 (Pump 1) Transfer Pipeline &rarr; Tank 2</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. EQUIPMENT LIVE STATUS & HISTORY DASHBOARDS (STAGE 1 DEDICATED) -->
+            <section class="section-container full-width">
+                <div class="section-title">
+                    <div>
+                        <h2><i class="fa-solid fa-layer-group"></i> <span>Stage 1: Raw Water Tank Equipment &amp; Controls</span></h2>
+                        <span class="badge-mode"><i class="fa-solid fa-circle-nodes"></i> Dedicated View: Motor 1 Feed Pump &amp; Shaft Dynamics Transducer</span>
+                    </div>
+                </div>
+
+                <div class="equipment-history-list">
+                    <!-- ROW 1: MOTOR 1 VIBRATION (LEFT) + VIBRATION HISTORY DASHBOARD (RIGHT) -->
+                    <div class="equipment-history-row">
+                        <!-- Left: Motor 1 Vibration Card -->
+                        <div class="card equipment-side-card">
+                            <div class="card-header">
+                                <div>
+                                    <h3><i class="fa-solid fa-wave-square highlight-amber"></i> Motor 1 Vibration</h3>
+                                    <p class="card-subtitle">Motor Shaft Dynamics Transducer</p>
+                                </div>
+                                <div class="status-pill active" id="pill-vibration"><i class="fa-solid fa-circle-check"></i> LIVE</div>
+                            </div>
+
+                            <div class="instrument-body">
+                                <div class="instrument-visual vib">
+                                    <i class="fa-solid fa-wave-square"></i>
+                                </div>
+                                <div class="instrument-stats">
+                                    <div class="vib-stat-list">
+                                        <div class="vib-stat-pill">
+                                            <span class="vib-pill-label"><i class="fa-solid fa-bolt highlight-red"></i> Acceleration:</span>
+                                            <div class="vib-pill-val highlight-red"><span id="hist-vib-acc">0.0</span> <small>m/s&sup2;</small></div>
+                                        </div>
+                                        <div class="vib-stat-pill">
+                                            <span class="vib-pill-label"><i class="fa-solid fa-arrows-up-down highlight-purple"></i> Displacement:</span>
+                                            <div class="vib-pill-val highlight-purple"><span id="hist-vib-disp">0.0</span> <small>&mu;m</small></div>
+                                        </div>
+                                        <div class="vib-stat-pill">
+                                            <span class="vib-pill-label"><i class="fa-solid fa-gauge-simple highlight-amber"></i> Velocity:</span>
+                                            <div class="vib-pill-val highlight-amber"><span id="hist-vib-vel">0.0</span> <small>mm/s</small></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="instrument-footer">
+                                <span class="footer-meta"><i class="fa-solid fa-circle-nodes"></i> Topic: <code>dts/wtp_uae/sensors</code></span>
+                                <span class="footer-status text-green"><i class="fa-solid fa-temperature-half"></i> Motor: <strong id="hist-vib-temp">30.0 &deg;C</strong></span>
+                            </div>
+                        </div>
+
+                        <!-- Right: Vibration History Dashboard -->
+                        <div class="card history-chart-card" id="card-hist-vibration">
+                            <div class="chart-card-header">
+                                <div class="chart-heading">
+                                    <h4><i class="fa-solid fa-chart-area highlight-amber"></i> Motor 1 Vibration History Dashboard</h4>
+                                    <p class="card-subtitle" id="sub-vibration">Acceleration (m/s&sup2;), Displacement (&mu;m) &amp; Velocity (mm/s) Telemetry Trends</p>
+                                </div>
+                                <div class="chart-header-actions">
+                                    <div class="chart-time-controls">
+                                        <button type="button" class="btn-time-filter btn-filter-realtime active" id="btn-realtime-vibration" onclick="switchChartRange('vibration', 'realtime', this)" title="Live real-time streaming telemetry">
+                                            <span class="live-dot-pulse"></span> Real-Time
+                                        </button>
+                                        <button type="button" class="btn-time-filter" id="btn-1d-vibration" onclick="switchChartRange('vibration', '1D', this)">1D</button>
+                                        <button type="button" class="btn-time-filter" id="btn-1w-vibration" onclick="switchChartRange('vibration', '1W', this)">1W</button>
+                                        <button type="button" class="btn-time-filter" id="btn-1m-vibration" onclick="switchChartRange('vibration', '1M', this)">1M</button>
+                                        
+                                        <div class="filter-pipe"></div>
+                                        
+                                        <!-- Particular Date Picker -->
+                                        <div class="chart-picker-item" title="Filter by particular date">
+                                            <i class="fa-regular fa-calendar-day"></i>
+                                            <input type="date" class="chart-picker-input" id="picker-date-vibration" onchange="filterChartParticular('vibration', 'date', this.value)" title="Choose particular date">
+                                        </div>
+
+                                        <!-- Particular Week Picker -->
+                                        <div class="chart-picker-item" title="Filter by particular week">
+                                            <i class="fa-solid fa-calendar-week"></i>
+                                            <input type="week" class="chart-picker-input" id="picker-week-vibration" onchange="filterChartParticular('vibration', 'week', this.value)" title="Choose particular week">
+                                        </div>
+
+                                        <!-- Particular Month Picker -->
+                                        <div class="chart-picker-item" title="Filter by particular month">
+                                            <i class="fa-regular fa-calendar"></i>
+                                            <input type="month" class="chart-picker-input" id="picker-month-vibration" onchange="filterChartParticular('vibration', 'month', this.value)" title="Choose particular month">
+                                        </div>
+                                    </div>
+
+                                    <!-- Maximize / Minimize Button -->
+                                    <button type="button" class="btn-chart-expand" id="btn-expand-vibration" onclick="toggleMaximizeChart('card-hist-vibration')" title="Maximize / Fullscreen">
+                                        <i class="fa-solid fa-expand"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="chart-canvas-container">
+                                <canvas id="chart-vibration"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ROW 2: MOTOR 1 PUMP (LEFT) + MOTOR 1 HISTORY DASHBOARD (RIGHT) -->
+                    <div class="equipment-history-row margin-top">
+                        <!-- Left: Motor 1 (Pump 1) Card -->
+                        <div class="card motor-card equipment-side-card" id="card-motor1">
+                            <div class="card-header">
+                                <div>
+                                    <h3>Motor 1 (Pump 1)</h3>
+                                    <p class="card-subtitle">Transfer: Raw Water &rarr; Coagulation Tank</p>
+                                </div>
+                                <div class="status-pill" id="pill-motor1">OFF</div>
+                            </div>
+
+                            <!-- Real Motor Image Viewport -->
+                            <div class="motor-photo-banner">
+                                <img id="img-motor1" src="/static/images/motor1.jpg" alt="Motor 1 Physical Installation" class="motor-banner-img">
+                                <span class="motor-photo-tag"><i class="fa-solid fa-industry"></i> Real Pump 1</span>
+                            </div>
+
+                            <div class="motor-body">
+                                <div class="motor-visual">
+                                    <i class="fa-solid fa-pump-soap motor-icon" id="icon-motor1"></i>
+                                </div>
+                                <div class="motor-stats">
+                                    <div class="stat-row">
+                                        <span>Raw Water (T1):</span>
+                                        <strong id="m1-t1-pct">37%</strong>
+                                    </div>
+                                    <div class="progress-bar"><div class="progress-fill" id="bar-m1-t1" style="width: 37%"></div></div>
+                                    
+                                    <div class="stat-row margin-top">
+                                        <span>Coagulation (T2):</span>
+                                        <strong id="m1-t2-pct">0%</strong>
+                                    </div>
+                                    <div class="progress-bar"><div class="progress-fill warning" id="bar-m1-t2" style="width: 0%"></div></div>
+                                </div>
+                            </div>
+
+                            <div class="action-btn-group margin-top">
+                                <button type="button" class="btn-ctrl btn-on" id="btn-m1-on" onclick="sendActuatorCmd('motor1', true)">
+                                    <i class="fa-solid fa-play"></i> START (ON)
+                                </button>
+                                <button type="button" class="btn-ctrl btn-off" id="btn-m1-off" onclick="sendActuatorCmd('motor1', false)">
+                                    <i class="fa-solid fa-stop"></i> STOP (OFF)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right: Motor 1 ON/OFF History Dashboard -->
+                        <div class="card history-chart-card" id="card-hist-motor1">
+                            <div class="chart-card-header">
+                                <div class="chart-heading">
+                                    <h4><i class="fa-solid fa-power-off highlight-green"></i> Motor 1 (Pump 1) ON / OFF History Dashboard</h4>
+                                    <p class="card-subtitle" id="sub-motor1">Motor Actuation State (ON = 1, OFF = 0) Timeline &amp; Durations</p>
+                                </div>
+                                <div class="chart-header-actions">
+                                    <div class="chart-time-controls">
+                                        <button type="button" class="btn-time-filter btn-filter-realtime active" id="btn-realtime-motor1" onclick="switchChartRange('motor1', 'realtime', this)" title="Live real-time actuation streaming">
+                                            <span class="live-dot-pulse"></span> Real-Time
+                                        </button>
+                                        <button type="button" class="btn-time-filter" id="btn-1d-motor1" onclick="switchChartRange('motor1', '1D', this)">1D</button>
+                                        <button type="button" class="btn-time-filter" id="btn-1w-motor1" onclick="switchChartRange('motor1', '1W', this)">1W</button>
+                                        <button type="button" class="btn-time-filter" id="btn-1m-motor1" onclick="switchChartRange('motor1', '1M', this)">1M</button>
+                                        
+                                        <div class="filter-pipe"></div>
+                                        
+                                        <!-- Particular Date Picker -->
+                                        <div class="chart-picker-item" title="Filter by particular date">
+                                            <i class="fa-regular fa-calendar-day"></i>
+                                            <input type="date" class="chart-picker-input" id="picker-date-motor1" onchange="filterChartParticular('motor1', 'date', this.value)" title="Choose particular date">
+                                        </div>
+
+                                        <!-- Particular Week Picker -->
+                                        <div class="chart-picker-item" title="Filter by particular week">
+                                            <i class="fa-solid fa-calendar-week"></i>
+                                            <input type="week" class="chart-picker-input" id="picker-week-motor1" onchange="filterChartParticular('motor1', 'week', this.value)" title="Choose particular week">
+                                        </div>
+
+                                        <!-- Particular Month Picker -->
+                                        <div class="chart-picker-item" title="Filter by particular month">
+                                            <i class="fa-regular fa-calendar"></i>
+                                            <input type="month" class="chart-picker-input" id="picker-month-motor1" onchange="filterChartParticular('motor1', 'month', this.value)" title="Choose particular month">
+                                        </div>
+                                    </div>
+
+                                    <!-- Maximize / Minimize Button -->
+                                    <button type="button" class="btn-chart-expand" id="btn-expand-motor1" onclick="toggleMaximizeChart('card-hist-motor1')" title="Maximize / Fullscreen">
+                                        <i class="fa-solid fa-expand"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="chart-canvas-container">
+                                <canvas id="chart-motor1"></canvas>
+                            </div>
+
+                            <!-- Motor 1 Start & Stop Event Log Table -->
+                            <div class="motor-event-log-container">
+                                <div class="event-log-header">
+                                    <span class="log-title" id="m1-table-title"><i class="fa-solid fa-list-check"></i> Motor 1 Start &amp; Stop Actuation Timeline (Today 1D Log)</span>
+                                    <span class="log-tag"><i class="fa-solid fa-microchip"></i> HiveMQ: <strong>true = ON</strong> &bull; <strong>false = OFF</strong></span>
+                                </div>
+                                <div class="event-log-scroll">
+                                    <table class="event-log-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Cycle #</th>
+                                                <th>HiveMQ State</th>
+                                                <th>Start Time</th>
+                                                <th>Stop Time</th>
+                                                <th>Exact Duration</th>
+                                                <th>Date &amp; Time</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="m1-events-tbody">
+                                            <!-- Dynamically populated from JS -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Active Stage Declaration & Script -->
+    <script>
+        window.CURRENT_STAGE = 'tank1';
+    </script>
+    <script src="/static/process_app.js?v=20261023_v300"></script>
+</body>
+</html>

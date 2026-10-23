@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dubai WTP - Live HiveMQ MQTT Telemetry & Actuation Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css?v=31">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Floating Toast Notification Banner -->
+        <div id="toast-container" class="toast-container"></div>
+
+        <!-- Top Navigation & System Health Header -->
+        <header class="navbar">
+            <div class="brand">
+                <div class="logo-icon"><i class="fa-solid fa-faucet-drip"></i></div>
+                <div>
+                    <h1>Dubai WTP SCADA Dashboard</h1>
+                    <p class="subtitle">Cloud HiveMQ MQTT Live Stream & Actuator Controller</p>
+                </div>
+            </div>
+
+            <!-- Page Navigation Tabs -->
+            <nav class="page-nav">
+                <a href="/" class="nav-tab active"><i class="fa-solid fa-gauge-high"></i> Overview</a>
+                <a href="/stage1" class="nav-tab"><i class="fa-solid fa-faucet-drip"></i> Stage 1: Raw</a>
+                <a href="/stage2" class="nav-tab"><i class="fa-solid fa-arrows-spin"></i> Stage 2: Coagulation</a>
+                <a href="/sedimentation" class="nav-tab"><i class="fa-solid fa-faucet-drip"></i> Sedimentation</a>
+                <a href="/stage3" class="nav-tab"><i class="fa-solid fa-filter"></i> Stage 3: Filter</a>
+                <a href="/stage4" class="nav-tab"><i class="fa-solid fa-faucet"></i> Stage 4: Supply</a>
+                <a href="/config" class="nav-tab"><i class="fa-solid fa-sliders"></i> Config</a>
+            </nav>
+            
+            <div class="system-health">
+                <!-- HiveMQ Cloud Status -->
+                <div class="health-badge" id="badge-hivemq">
+                    <span class="pulse-dot"></span>
+                    <i class="fa-solid fa-cloud"></i>
+                    <span>HiveMQ: <strong id="val-hivemq">Connecting...</strong></span>
+                </div>
+
+                <!-- Controller Hardware WiFi & Dynamic IP -->
+                <div class="health-badge" id="badge-controller" title="WTP Multi-Motor Actuator Controller">
+                    <span class="pulse-dot"></span>
+                    <i class="fa-solid fa-microchip"></i>
+                    <span>WTP Ctrl: <strong id="val-ctrl-ip">Detecting...</strong> (<span id="val-ctrl-rssi">-- dBm</span>)</span>
+                </div>
+
+                <!-- Agitator Hardware WiFi & Dynamic IP -->
+                <div class="health-badge" id="badge-agitator" title="Agitator & Flow Pipeline Controller">
+                    <span class="pulse-dot"></span>
+                    <i class="fa-solid fa-wifi"></i>
+                    <span>Agitator: <strong id="val-agit-ip">Detecting...</strong> (<span id="val-agit-rssi">-- dBm</span>)</span>
+                </div>
+
+                <!-- Valve Status -->
+                <div class="health-badge" id="badge-valve">
+                    <i class="fa-solid fa-faucet-drip"></i>
+                    <span>Valve: <strong id="val-valve">idle</strong></span>
+                </div>
+
+                <!-- Controller Uptime -->
+                <div class="health-badge" id="badge-uptime">
+                    <i class="fa-solid fa-stopwatch"></i>
+                    <span>Uptime: <strong id="val-uptime">--</strong></span>
+                </div>
+
+                <!-- Live Clock -->
+                <div class="health-badge clock-badge">
+                    <i class="fa-regular fa-clock"></i>
+                    <span id="live-clock">--:--:--</span>
+                </div>
+
+                <!-- Master Emergency Stop Button -->
+                <button type="button" id="btn-emergency-all" class="btn-emergency" title="Emergency Stop All Actuators">
+                    <i class="fa-solid fa-hand"></i>
+                    <span>EMERGENCY ALL OFF</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Content -->
+        <main class="dashboard-grid">
+            <!-- ACTUATORS & MOTORS CONTROL PANEL -->
+            <section class="section-container full-width">
+                <div class="section-title">
+                    <h2><i class="fa-solid fa-sliders"></i> Pumps & Agitator Actuation Controls</h2>
+                    <span class="badge-mode"><i class="fa-solid fa-bolt"></i> Live HiveMQ Command Topics</span>
+                </div>
+                
+                <div class="motor-grid four-cols">
+                    <!-- Motor 1 (Tank 1 -> Tank 2) -->
+                    <div class="card motor-card" id="card-motor1">
+                        <div class="card-header">
+                            <div>
+                                <h3>Motor 1 (Pump 1)</h3>
+                                <p class="card-subtitle">Transfer: Raw Water &rarr; Coagulation Tank</p>
+                            </div>
+                            <div class="status-pill" id="pill-motor1">OFF</div>
+                        </div>
+
+                        <div class="motor-body">
+                            <div class="motor-visual">
+                                <i class="fa-solid fa-pump-soap motor-icon" id="icon-motor1"></i>
+                            </div>
+                            <div class="motor-stats">
+                                <div class="stat-row">
+                                    <span>Raw Water (T1):</span>
+                                    <strong id="m1-t1-pct">0.0%</strong>
+                                </div>
+                                <div class="progress-bar"><div class="progress-fill" id="bar-m1-t1" style="width: 0%"></div></div>
+                                
+                                <div class="stat-row margin-top">
+                                    <span>Coagulation (T2):</span>
+                                    <strong id="m1-t2-pct">0.0%</strong>
+                                </div>
+                                <div class="progress-bar"><div class="progress-fill warning" id="bar-m1-t2" style="width: 0%"></div></div>
+                            </div>
+                        </div>
+
+                        <div class="action-btn-group margin-top">
+                            <button type="button" class="btn-ctrl btn-on" id="btn-m1-on" onclick="sendActuatorCmd('motor1', true)">
+                                <i class="fa-solid fa-play"></i> START (ON)
+                            </button>
+                            <button type="button" class="btn-ctrl btn-off" id="btn-m1-off" onclick="sendActuatorCmd('motor1', false)">
+                                <i class="fa-solid fa-stop"></i> STOP (OFF)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Motor 2 (Tank 3 -> Tank 4) -->
+                    <div class="card motor-card" id="card-motor2">
+                        <div class="card-header">
+                            <div>
+                                <h3>Motor 2 (Pump 2)</h3>
+                                <p class="card-subtitle">Transfer: Filtered Water &rarr; Supply Tank</p>
+                            </div>
+                            <div class="status-pill" id="pill-motor2">OFF</div>
+                        </div>
+
+                        <div class="motor-body">
+                            <div class="motor-visual">
+                                <i class="fa-solid fa-pump-soap motor-icon" id="icon-motor2"></i>
+                            </div>
+                            <div class="motor-stats">
+                                <div class="stat-row">
+                                    <span>Filtered (T3):</span>
+                                    <strong id="m2-t3-pct">0.0%</strong>
+                                </div>
+                                <div class="progress-bar"><div class="progress-fill" id="bar-m2-t3" style="width: 0%"></div></div>
+                                
+                                <div class="stat-row margin-top">
+                                    <span>Supply (T4):</span>
+                                    <strong id="m2-t4-pct">0.0%</strong>
+                                </div>
+                                <div class="progress-bar"><div class="progress-fill warning" id="bar-m2-t4" style="width: 0%"></div></div>
+                            </div>
+                        </div>
+
+                        <div class="action-btn-group margin-top">
+                            <button type="button" class="btn-ctrl btn-on" id="btn-m2-on" onclick="sendActuatorCmd('motor2', true)">
+                                <i class="fa-solid fa-play"></i> START (ON)
+                            </button>
+                            <button type="button" class="btn-ctrl btn-off" id="btn-m2-off" onclick="sendActuatorCmd('motor2', false)">
+                                <i class="fa-solid fa-stop"></i> STOP (OFF)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Motor 3 (Auxiliary Pump) -->
+                    <div class="card motor-card" id="card-motor3">
+                        <div class="card-header">
+                            <div>
+                                <h3>Motor 3 (Pump 3)</h3>
+                                <p class="card-subtitle">Dosing / Aux Stage Pump</p>
+                            </div>
+                            <div class="status-pill" id="pill-motor3">OFF</div>
+                        </div>
+
+                        <div class="motor-body">
+                            <div class="motor-visual">
+                                <i class="fa-solid fa-gear motor-icon" id="icon-motor3"></i>
+                            </div>
+                            <div class="motor-stats">
+                                <div class="aux-stat-box">
+                                    <span class="aux-label">Actuation Relay:</span>
+                                    <span class="aux-val" id="m3-state-desc">Standby / Idle</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="action-btn-group margin-top">
+                            <button type="button" class="btn-ctrl btn-on" id="btn-m3-on" onclick="sendActuatorCmd('motor3', true)">
+                                <i class="fa-solid fa-play"></i> START (ON)
+                            </button>
+                            <button type="button" class="btn-ctrl btn-off" id="btn-m3-off" onclick="sendActuatorCmd('motor3', false)">
+                                <i class="fa-solid fa-stop"></i> STOP (OFF)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Agitator 1 (Mixer) -->
+                    <div class="card motor-card agitator-card" id="card-agitator">
+                        <div class="card-header">
+                            <div>
+                                <h3>Agitator 1 (Mixer)</h3>
+                                <p class="card-subtitle">Reaction Tank Chemical Mixer</p>
+                            </div>
+                            <div class="status-pill" id="pill-agitator">OFF</div>
+                        </div>
+
+                        <div class="motor-body">
+                            <div class="motor-visual">
+                                <i class="fa-solid fa-fan motor-icon agitator-icon" id="icon-agitator"></i>
+                            </div>
+                            <div class="motor-stats">
+                                <div class="aux-stat-box">
+                                    <span class="aux-label">Mixer Actuation Relay:</span>
+                                    <span class="aux-val" id="agitator-state-desc">Standby / Idle</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="action-btn-group margin-top">
+                            <button type="button" class="btn-ctrl btn-on" id="btn-agitator-on" onclick="sendActuatorCmd('agitator', true)">
+                                <i class="fa-solid fa-play"></i> START (ON)
+                            </button>
+                            <button type="button" class="btn-ctrl btn-off" id="btn-agitator-off" onclick="sendActuatorCmd('agitator', false)">
+                                <i class="fa-solid fa-stop"></i> STOP (OFF)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sludge Solenoid Valve (Sedimentation Tank) -->
+                    <div class="card motor-card valve-card" id="card-valve">
+                        <div class="card-header">
+                            <div>
+                                <h3>Sludge Valve (Solenoid)</h3>
+                                <p class="card-subtitle">Sedimentation Basin Sludge Discharge</p>
+                            </div>
+                            <div class="status-pill" id="pill-valve">IDLE</div>
+                        </div>
+
+                        <div class="motor-body">
+                            <div class="motor-visual">
+                                <i class="fa-solid fa-faucet-drip motor-icon" id="icon-valve"></i>
+                            </div>
+                            <div class="motor-stats">
+                                <div class="aux-stat-box">
+                                    <span class="aux-label">Valve Position:</span>
+                                    <span class="aux-val" id="valve-desc-status">IDLE / CLOSED</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="action-btn-group margin-top">
+                            <button type="button" class="btn-ctrl btn-on" id="btn-valve-on" onclick="sendActuatorCmd('valve', true)">
+                                <i class="fa-solid fa-play"></i> OPEN (ON)
+                            </button>
+                            <button type="button" class="btn-ctrl btn-off" id="btn-valve-off" onclick="sendActuatorCmd('valve', false)">
+                                <i class="fa-solid fa-stop"></i> CLOSE (OFF)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PIPELINE HYDRAULIC & VIBRATION INSTRUMENTATION -->
+            <section class="section-container full-width">
+                <div class="section-title">
+                    <h2><i class="fa-solid fa-gauge-simple-high"></i> Pipeline Hydraulic & Vibration Instrumentation</h2>
+                    <span class="badge-mode"><i class="fa-solid fa-bolt"></i> Real-Time In-Line Sensors</span>
+                </div>
+
+                <div class="instrument-grid three-cols">
+                    <!-- Flow Meter Card -->
+                    <div class="card instrument-card" id="card-flowmeter">
+                        <div class="card-header">
+                            <div>
+                                <h3><i class="fa-solid fa-water highlight-blue"></i> Pipeline Flow Meter</h3>
+                                <p class="card-subtitle">In-Line Water Flow & Cumulative Totalizer Sensor</p>
+                            </div>
+                            <div class="status-pill active" id="pill-flowmeter"><i class="fa-solid fa-circle-check"></i> LIVE</div>
+                        </div>
+
+                        <div class="instrument-body">
+                            <div class="instrument-visual flow">
+                                <i class="fa-solid fa-faucet-drip flow-icon"></i>
+                            </div>
+                            <div class="instrument-stats">
+                                <div class="readout-box">
+                                    <span class="readout-label"><i class="fa-solid fa-gauge"></i> Instantaneous Flow Rate</span>
+                                    <div class="readout-value highlight-cyan">
+                                        <span id="card-flow-rate">0.0</span> <span class="readout-unit">LPM</span>
+                                    </div>
+                                </div>
+                                <div class="readout-box">
+                                    <span class="readout-label"><i class="fa-solid fa-glass-water-droplet"></i> Cumulative Flow Volume</span>
+                                    <div class="readout-value highlight-blue">
+                                        <span id="card-flow-liters">0.00</span> <span class="readout-unit">Liters</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="instrument-footer">
+                            <span class="footer-meta"><i class="fa-solid fa-circle-nodes"></i> Topic: <code>dts/wtp-uae/agitator_1/status</code></span>
+                            <span class="footer-status text-green"><i class="fa-solid fa-wave-square"></i> Telemetry Active</span>
+                        </div>
+                    </div>
+
+                    <!-- Line Pressure Sensor Card -->
+                    <div class="card instrument-card" id="card-pressure">
+                        <div class="card-header">
+                            <div>
+                                <h3><i class="fa-solid fa-gauge-high highlight-purple"></i> Line Pressure Sensor</h3>
+                                <p class="card-subtitle">Main Pipeline Piezoelectric Pressure Transducer</p>
+                            </div>
+                            <div class="status-pill active" id="pill-pressure"><i class="fa-solid fa-circle-check"></i> LIVE</div>
+                        </div>
+
+                        <div class="instrument-body">
+                            <div class="instrument-visual press">
+                                <i class="fa-solid fa-gauge-high press-icon"></i>
+                            </div>
+                            <div class="instrument-stats">
+                                <div class="readout-box">
+                                    <span class="readout-label"><i class="fa-solid fa-tachograph-digital"></i> Current Pipeline Pressure</span>
+                                    <div class="readout-value highlight-purple">
+                                        <span id="card-pressure-bar">0.00</span> <span class="readout-unit">bar</span>
+                                    </div>
+                                </div>
+                                <div class="readout-box">
+                                    <span class="readout-label"><i class="fa-solid fa-calculator"></i> Equivalent Imperial Unit</span>
+                                    <div class="readout-value highlight-slate">
+                                        <span id="card-pressure-psi">0.00</span> <span class="readout-unit">PSI</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="instrument-footer">
+                            <span class="footer-meta"><i class="fa-solid fa-circle-nodes"></i> Topic: <code>dts/wtp_uae/sensors</code></span>
+                            <span class="footer-status text-green"><i class="fa-solid fa-wave-square"></i> Telemetry Active</span>
+                        </div>
+                    </div>
+
+                    <!-- Vibration Sensor Card -->
+                    <div class="card instrument-card" id="card-vibration">
+                        <div class="card-header">
+                            <div>
+                                <h3><i class="fa-solid fa-wave-square highlight-amber"></i> Vibration Sensor</h3>
+                                <p class="card-subtitle">Motor Shaft & Bearing Dynamics Transducer</p>
+                            </div>
+                            <div class="status-pill active" id="pill-vibration"><i class="fa-solid fa-circle-check"></i> LIVE</div>
+                        </div>
+
+                        <div class="instrument-body">
+                            <div class="instrument-visual vib">
+                                <i class="fa-solid fa-wave-square vib-icon"></i>
+                            </div>
+                            <div class="instrument-stats">
+                                <div class="readout-box readout-split">
+                                    <div class="stat-half">
+                                        <span class="readout-label"><i class="fa-solid fa-gauge-simple"></i> Velocity</span>
+                                        <div class="readout-value highlight-amber">
+                                            <span id="card-vib-vel">0.0</span> <span class="readout-unit">mm/s</span>
+                                        </div>
+                                    </div>
+                                    <div class="stat-divider"></div>
+                                    <div class="stat-half">
+                                        <span class="readout-label"><i class="fa-solid fa-bolt"></i> Acceleration</span>
+                                        <div class="readout-value highlight-red">
+                                            <span id="card-vib-acc">0.0</span> <span class="readout-unit">m/s²</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="readout-box readout-split">
+                                    <div class="stat-half">
+                                        <span class="readout-label"><i class="fa-solid fa-arrows-up-down"></i> Displacement</span>
+                                        <div class="readout-value highlight-purple">
+                                            <span id="card-vib-disp">0.0</span> <span class="readout-unit">μm</span>
+                                        </div>
+                                    </div>
+                                    <div class="stat-divider"></div>
+                                    <div class="stat-half">
+                                        <span class="readout-label"><i class="fa-solid fa-chart-line"></i> Frequency</span>
+                                        <div class="readout-value highlight-slate">
+                                            <span id="card-vib-freq">0.00</span> <span class="readout-unit">Hz</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="instrument-footer">
+                            <span class="footer-meta"><i class="fa-solid fa-circle-nodes"></i> Topic: <code>dts/wtp_uae/sensors</code></span>
+                            <span class="footer-status text-green"><i class="fa-solid fa-temperature-half"></i> Motor: <strong id="card-vib-temp">0.0 °C</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TANK MODULES & EMBEDDED QUALITY SENSORS -->
+            <section class="section-container full-width">
+                <div class="section-title">
+                    <h2><i class="fa-solid fa-layer-group"></i> Water Treatment Tank Modules & Live Sensor Data</h2>
+                    <span class="refresh-indicator"><i class="fa-solid fa-sync fa-spin"></i> MQTT Stream: dts/wtp_uae/sensors</span>
+                </div>
+                
+                <div class="tanks-system-grid">
+                    <!-- Tank 1 System Box -->
+                    <div class="card tank-system-card" id="card-tank1">
+                        <div class="tank-card-header">
+                            <div>
+                                <h3>Tank 1 (Raw Water Tank)</h3>
+                                <p class="tank-subtitle">Influent Screening & Raw Water Storage</p>
+                            </div>
+                            <span class="tank-stage-pill stage-raw">Stage 1</span>
+                        </div>
+
+                        <!-- Level Visualizer & Capacity -->
+                        <div class="tank-level-section">
+                            <div class="tank-container">
+                                <div class="liquid" id="liquid-tank1" style="height: 0%">
+                                    <div class="wave"></div>
+                                </div>
+                                <div class="tank-pct-text" id="pct-tank1">0%</div>
+                            </div>
+                            <div class="tank-details">
+                                <div class="detail-item">
+                                    <span class="label"><i class="fa-solid fa-water"></i> Filled Water:</span>
+                                    <span class="val highlight-blue" id="water-tank1">0.0 mm</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label"><i class="fa-solid fa-ruler-vertical"></i> Total Capacity of Tank:</span>
+                                    <span class="val">87 mm</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tank 1 Embedded Sensors -->
+                        <div class="tank-sensor-box">
+                            <div class="sensor-box-header">
+                                <i class="fa-solid fa-flask-vial"></i> Tank 1 Sensor Data
+                            </div>
+                            <div class="tank-sensor-items">
+                                <div class="tank-sensor-item">
+                                    <div class="sensor-mini-icon ph"><i class="fa-solid fa-vial"></i></div>
+                                    <div class="sensor-mini-data">
+                                        <span class="sensor-name">Raw pH</span>
+                                        <div class="sensor-val" id="val-ph1">0.00</div>
+                                        <span class="sensor-extra" id="val-ph1-temp">Temp: -- °C</span>
+                                    </div>
+                                </div>
+                                <div class="tank-sensor-item">
+                                    <div class="sensor-mini-icon turb"><i class="fa-solid fa-droplet-slash"></i></div>
+                                    <div class="sensor-mini-data">
+                                        <span class="sensor-name">Turbidity</span>
+                                        <div class="sensor-val" id="val-turb1">0.0 NTU</div>
+                                        <span class="sensor-extra" id="val-turb1-sub">ADC: --</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tank 2 System Box (Only Water Level Sensor) -->
+                    <div class="card tank-system-card" id="card-tank2">
+                        <div class="tank-card-header">
+                            <div>
+                                <h3>Tank 2 (Coagulation Process Tank)</h3>
+                                <p class="tank-subtitle">Coagulation & Flocculation Process</p>
+                            </div>
+                            <span class="tank-stage-pill stage-filter">Stage 2</span>
+                        </div>
+
+                        <!-- Level Visualizer & Capacity -->
+                        <div class="tank-level-section">
+                            <div class="tank-container">
+                                <div class="liquid" id="liquid-tank2" style="height: 0%">
+                                    <div class="wave"></div>
+                                </div>
+                                <div class="tank-pct-text" id="pct-tank2">0%</div>
+                            </div>
+                            <div class="tank-details">
+                                <div class="detail-item">
+                                    <span class="label"><i class="fa-solid fa-water"></i> Filled Water:</span>
+                                    <span class="val highlight-blue" id="water-tank2">0.0 mm</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label"><i class="fa-solid fa-ruler-vertical"></i> Total Capacity of Tank:</span>
+                                    <span class="val">77 mm</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tank 3 System Box -->
+                    <div class="card tank-system-card" id="card-tank3">
+                        <div class="tank-card-header">
+                            <div>
+                                <h3>Tank 3 (Filtered Water Tank)</h3>
+                                <p class="tank-subtitle">Filtration & Clarified Water Buffer</p>
+                            </div>
+                            <span class="tank-stage-pill stage-pure">Stage 3</span>
+                        </div>
+
+                        <!-- Level Visualizer & Capacity -->
+                        <div class="tank-level-section">
+                            <div class="tank-container">
+                                <div class="liquid" id="liquid-tank3" style="height: 0%">
+                                    <div class="wave"></div>
+                                </div>
+                                <div class="tank-pct-text" id="pct-tank3">0%</div>
+                            </div>
+                            <div class="tank-details">
+                                <div class="detail-item">
+                                    <span class="label"><i class="fa-solid fa-water"></i> Filled Water:</span>
+                                    <span class="val highlight-blue" id="water-tank3">0.0 mm</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label"><i class="fa-solid fa-ruler-vertical"></i> Total Capacity of Tank:</span>
+                                    <span class="val">75 mm</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tank 3 Embedded Sensors -->
+                        <div class="tank-sensor-box">
+                            <div class="sensor-box-header">
+                                <i class="fa-solid fa-flask-vial"></i> Tank 3 Sensor Data
+                            </div>
+                            <div class="tank-sensor-items">
+                                <div class="tank-sensor-item">
+                                    <div class="sensor-mini-icon ph"><i class="fa-solid fa-vial"></i></div>
+                                    <div class="sensor-mini-data">
+                                        <span class="sensor-name">Pure pH</span>
+                                        <div class="sensor-val" id="val-ph3">0.00</div>
+                                        <span class="sensor-extra" id="val-ph3-temp">Temp: -- °C</span>
+                                    </div>
+                                </div>
+                                <div class="tank-sensor-item">
+                                    <div class="sensor-mini-icon turb"><i class="fa-solid fa-droplet-slash"></i></div>
+                                    <div class="sensor-mini-data">
+                                        <span class="sensor-name">Turbidity</span>
+                                        <div class="sensor-val" id="val-turb3">0.0 NTU</div>
+                                        <span class="sensor-extra" id="val-turb3-sub">ADC: --</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tank 4 System Box (Only Water Level Sensor) -->
+                    <div class="card tank-system-card" id="card-tank4">
+                        <div class="tank-card-header">
+                            <div>
+                                <h3>Tank 4 (Supply Water Tank)</h3>
+                                <p class="tank-subtitle">Supply & Distribution Water Tank</p>
+                            </div>
+                            <span class="tank-stage-pill stage-dist">Stage 4</span>
+                        </div>
+
+                        <!-- Level Visualizer & Capacity -->
+                        <div class="tank-level-section">
+                            <div class="tank-container">
+                                <div class="liquid" id="liquid-tank4" style="height: 0%">
+                                    <div class="wave"></div>
+                                </div>
+                                <div class="tank-pct-text" id="pct-tank4">0%</div>
+                            </div>
+                            <div class="tank-details">
+                                <div class="detail-item">
+                                    <span class="label"><i class="fa-solid fa-water"></i> Filled Water:</span>
+                                    <span class="val highlight-blue" id="water-tank4">0.0 mm</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="label"><i class="fa-solid fa-ruler-vertical"></i> Total Capacity of Tank:</span>
+                                    <span class="val">73 mm</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="/static/app.js?v=20261023_v200"></script>
+</body>
+</html>
