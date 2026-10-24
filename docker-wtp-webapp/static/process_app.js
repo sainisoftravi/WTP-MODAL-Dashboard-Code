@@ -163,21 +163,26 @@ function initStageView(stageId) {
         if (currentActiveStage === 'tank1') {
             ['motor1', 'vibration'].forEach(k => refreshChartResponsive(k));
             const evM1 = (latestLiveMotorEvents.motor1 && latestLiveMotorEvents.motor1.length > 0) ? latestLiveMotorEvents.motor1 : [];
-            renderMotorEventsTable('motor1', evM1, 'Motor 1 Start & Stop Timeline (Today 1D Log)');
+            const badgeM1 = activeFilters.motor1 && activeFilters.motor1.mode === 'realtime' ? '🔴 Real-Time Live MQTT Stream Log' : 'Today 1D Log';
+            renderMotorEventsTable('motor1', evM1, `Motor 1 Start & Stop Timeline (${badgeM1})`);
         } else if (currentActiveStage === 'tank2') {
             ['motor3', 'agitator'].forEach(k => refreshChartResponsive(k));
             const evM3 = (latestLiveMotorEvents.motor3 && latestLiveMotorEvents.motor3.length > 0) ? latestLiveMotorEvents.motor3 : [];
-            renderMotorEventsTable('motor3', evM3, 'Motor 3 Dosing Start & Stop Timeline (Today 1D Log)');
+            const badgeM3 = activeFilters.motor3 && activeFilters.motor3.mode === 'realtime' ? '🔴 Real-Time Live MQTT Stream Log' : 'Today 1D Log';
+            renderMotorEventsTable('motor3', evM3, `Motor 3 Dosing Start & Stop Timeline (${badgeM3})`);
             const evAgit = (latestLiveMotorEvents.agitator && latestLiveMotorEvents.agitator.length > 0) ? latestLiveMotorEvents.agitator : [];
-            renderMotorEventsTable('agitator', evAgit, 'Agitator 1 Mixer Start & Stop Timeline (Today 1D Log)');
+            const badgeAgit = activeFilters.agitator && activeFilters.agitator.mode === 'realtime' ? '🔴 Real-Time Live MQTT Stream Log' : 'Today 1D Log';
+            renderMotorEventsTable('agitator', evAgit, `Agitator 1 Mixer Start & Stop Timeline (${badgeAgit})`);
         } else if (currentActiveStage === 'sedimentation') {
             refreshChartResponsive('valve');
             const evV = (latestLiveMotorEvents.valve && latestLiveMotorEvents.valve.length > 0) ? latestLiveMotorEvents.valve : [];
-            renderMotorEventsTable('valve', evV, 'Sludge Solenoid Valve Actuation Timeline (Today 1D Log)');
+            const badgeV = activeFilters.valve && activeFilters.valve.mode === 'realtime' ? '🔴 Real-Time Live MQTT Stream Log' : 'Today 1D Log';
+            renderMotorEventsTable('valve', evV, `Sludge Solenoid Valve Actuation Timeline (${badgeV})`);
         } else if (currentActiveStage === 'tank3') {
             ['motor2', 'flow', 'pressure'].forEach(k => refreshChartResponsive(k));
             const evM2 = (latestLiveMotorEvents.motor2 && latestLiveMotorEvents.motor2.length > 0) ? latestLiveMotorEvents.motor2 : [];
-            renderMotorEventsTable('motor2', evM2, 'Motor 2 Transfer Pump Timeline (Today 1D Log)');
+            const badgeM2 = activeFilters.motor2 && activeFilters.motor2.mode === 'realtime' ? '🔴 Real-Time Live MQTT Stream Log' : 'Today 1D Log';
+            renderMotorEventsTable('motor2', evM2, `Motor 2 Transfer Pump Timeline (${badgeM2})`);
         } else if (currentActiveStage === 'tank4') {
             refreshChartResponsive('supply');
         }
@@ -796,19 +801,21 @@ function renderMotorEventsTable(motorKey, events, titleText) {
 
     // Build Current Active Live Row if in realtime or 1D mode
     let liveRowHtml = '';
-    const isLiveMode = activeFilters[motorKey] && (activeFilters[motorKey].mode === 'realtime' || activeFilters[motorKey].mode === '1D');
-    const summary = lastTimelineSummary[motorKey];
+    const isLiveMode = !activeFilters[motorKey] || activeFilters[motorKey].mode === 'realtime' || activeFilters[motorKey].mode === '1D';
+    const summary = lastTimelineSummary[motorKey] || (currentTelemetry && currentTelemetry.motor_timeline && currentTelemetry.motor_timeline[motorKey]);
 
     if (isLiveMode && summary) {
         const isRun = !!summary.current_state;
         const badgeClass = isRun ? 'badge-state-on' : 'badge-state-off';
         const durBadgeClass = isRun ? 'badge-duration-run' : 'badge-duration-idle';
         const stateIcon = isRun ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-hourglass-half';
-        const stateLabel = isRun ? (motorKey === 'valve' ? 'OPEN (Active)' : 'RUNNING (Active)') : (motorKey === 'valve' ? 'CLOSED (Idle)' : 'IDLE (Stopped)');
+        const stateLabel = isRun 
+            ? (motorKey === 'valve' ? 'OPEN (Active)' : 'RUNNING (Active)') 
+            : (motorKey === 'valve' ? 'CLOSED (Idle)' : 'IDLE (Stopped)');
         const nowHms = new Date().toLocaleTimeString('en-GB');
-        const nowDate = new Date().toLocaleDateString('en-GB').replace(/\//g, '-');
+        const nowDate = summary.current_date || new Date().toLocaleDateString('en-GB').replace(/\//g, '-');
         const startHms = summary.current_start || nowHms;
-        const durSec = timelineSecondsTracker[motorKey] || summary.current_duration_sec || 0;
+        const durSec = timelineSecondsTracker[motorKey] !== undefined ? timelineSecondsTracker[motorKey] : (Math.round(summary.current_duration_sec) || 0);
         const durText = formatDurationJs(durSec);
 
         liveRowHtml = `
@@ -818,23 +825,44 @@ function renderMotorEventsTable(motorKey, events, titleText) {
                 <td><strong>${startHms}</strong></td>
                 <td><strong id="${prefix}-table-live-stop" style="color: #10b981;">Active Now (${nowHms})</strong></td>
                 <td><span class="${durBadgeClass}"><i class="fa-regular fa-clock"></i> <span id="${prefix}-table-live-dur">${durText}</span></span></td>
-                <td><span class="badge-datetime" style="color: #0284c7;"><i class="fa-regular fa-clock"></i> <span id="${prefix}-table-live-dt">${nowDate} ${nowHms}</span></span></td>
+                <td><span class="badge-datetime" style="color: #0284c7;"><i class="fa-regular fa-calendar-days"></i> <span id="${prefix}-table-live-dt">${nowDate} ${nowHms}</span></span></td>
             </tr>
         `;
     }
 
-    if (!events || events.length === 0) {
+    // In Live / Today mode, filter events to ONLY show events recorded today
+    let displayEvents = events || [];
+    if (isLiveMode) {
+        const todayIso = getTodayIsoDate(); // e.g. "2026-10-24"
+        const parts = todayIso.split('-');
+        const todayDmy = `${parts[2]}-${parts[1]}-${parts[0]}`; // "24-10-2026"
+        displayEvents = displayEvents.filter(ev => {
+            if (!ev) return false;
+            const d = ev.date || (ev.datetime_str ? ev.datetime_str.split(' ')[0] : '');
+            return d === todayIso || d === todayDmy || (ev.datetime_str && (ev.datetime_str.startsWith(todayIso) || ev.datetime_str.startsWith(todayDmy)));
+        });
+    }
+
+    if (!displayEvents || displayEvents.length === 0) {
         if (titleText && titleText.includes('Upcoming Date')) {
             tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 28px; color: #ef4444; font-size: 13px; font-weight: 500;"><i class="fa-solid fa-calendar-xmark" style="margin-right: 8px; font-size: 16px;"></i>Upcoming Date - No future records available. Historical data is only captured in real-time from plant telemetry up to today.</td></tr>`;
         } else if (liveRowHtml) {
-            tbody.innerHTML = liveRowHtml;
+            const todayDmy = new Date().toLocaleDateString('en-GB').replace(/\//g, '-');
+            tbody.innerHTML = liveRowHtml + `
+                <tr>
+                    <td colspan="6" style="text-align:center; padding: 18px; color: #64748b; font-size: 13px; font-weight: 500;">
+                        <i class="fa-solid fa-clock-rotate-left" style="margin-right: 8px; color: #10b981;"></i>
+                        Live equipment stream active in current cycle (#LIVE above). No prior actuation transitions recorded today (${todayDmy}).
+                    </td>
+                </tr>
+            `;
         } else {
             tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding: 28px; color: #64748b; font-size: 13px;"><i class="fa-solid fa-inbox" style="margin-right: 8px; font-size: 16px;"></i>No actuation cycles recorded in database for this selected time window.</td></tr>`;
         }
         return;
     }
 
-    const pastRowsHtml = events.map(ev => {
+    const pastRowsHtml = displayEvents.map(ev => {
         const isRun = ev.state === 'ON';
         const badgeClass = isRun ? 'badge-state-on' : 'badge-state-off';
         const durBadgeClass = isRun ? 'badge-duration-run' : 'badge-duration-idle';
@@ -870,6 +898,7 @@ function renderMotorEventsTable(motorKey, events, titleText) {
 
 function updateMotorTimelineUI(motorKey, summary) {
     if (!summary) return;
+    lastTimelineSummary[motorKey] = summary;
     const prefix = (motorKey === 'motor1' ? 'm1' : (motorKey === 'motor2' ? 'm2' : (motorKey === 'motor3' ? 'm3' : (motorKey === 'agitator' ? 'agitator' : 'valve'))));
 
     // Synchronize local ticker
